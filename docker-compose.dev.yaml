@@ -1,0 +1,65 @@
+version: '3.7'
+
+services:
+  keycloak:
+    container_name: hikesafe-keycloak
+    build:
+      context: .
+      dockerfile: containers/keycloak.Dockerfile
+    depends_on:
+      - auth-database
+    environment:
+      # keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_PASSWORD}
+      # postgres
+      KC_DB: postgres
+      KC_DB_URL_HOST: auth-database
+      KC_DB_URL_DATABASE: ${POSTGRES_DATABASE}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+    volumes:
+      - hikesafe-keycloak-data:/opt/keycloak/data/
+    command:
+      - start-dev
+    networks:
+      - hikesafe-backend
+    ports:
+      - '8081:8080'
+
+  auth-database:
+    image: postgres:17.4
+    container_name: hikesafe-keycloak-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+    volumes:
+      - hikesafe-auth-db-data:/var/lib/postgresql/data
+    networks:
+      - hikesafe-backend
+    ports:
+      - '5432:5432'
+
+  app-database:
+    container_name: hikesafe-database
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${POSTGIS_DATABASE}
+      POSTGRES_PASSWORD: ${POSTGIS_PASSWORD}
+      POSTGRES_USER: ${POSTGIS_USER}
+    volumes:
+      - hikesafe-app-db-data:/var/lib/postgresql/data
+    networks:
+      - hikesafe-backend
+    ports:
+      - '5000:5432'
+
+volumes:
+  hikesafe-keycloak-data:
+  hikesafe-auth-db-data:
+  hikesafe-app-db-data:
+
+networks:
+  hikesafe-backend:
