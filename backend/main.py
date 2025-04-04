@@ -4,6 +4,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from configuration.database import Base, engine
+from configuration.keycloak import add_keycloak_middleware
 from routes.users import user_router
 
 
@@ -16,6 +17,8 @@ async def lifespan(app_context: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+add_keycloak_middleware(app)
+
 app.include_router(user_router, prefix="/users", tags=["users"])
 
 if __name__ == '__main__':
