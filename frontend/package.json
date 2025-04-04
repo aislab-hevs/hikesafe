@@ -12,12 +12,18 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@vueuse/core": "^13.0.0",
+    "axios": "^1.8.4",
+    "leaflet": "^1.9.4",
+    "leaflet-geosearch": "^4.2.0",
     "pinia": "^3.0.1",
     "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "vuetify": "^3.8.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@typescript-eslint/utils": "^8.29.0",
     "@vitejs/plugin-vue": "^5.2.3",
     "@vitejs/plugin-vue-jsx": "^4.1.2",
     "@vitest/eslint-plugin": "^1.1.38",
@@ -27,9 +33,13 @@
     "eslint-plugin-vue": "~10.0.0",
     "globals": "^16.0.0",
     "jsdom": "^26.0.0",
+    "material-design-icons-iconfont": "^6.7.0",
     "prettier": "3.5.3",
+    "typescript": "^5.8.2",
     "vite": "^6.2.4",
     "vite-plugin-vue-devtools": "^7.7.2",
-    "vitest": "^3.1.1"
+    "vite-plugin-vuetify": "^2.1.1",
+    "vitest": "^3.1.1",
+    "vue-eslint-parser": "^10.1.2"
   }
 }
