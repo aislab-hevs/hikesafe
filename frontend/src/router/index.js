@@ -13,7 +13,7 @@ const router = createRouter({
     {
       path: '/missions',
       name: 'missions',
-      component: () => import('../views/Missions.vue'),
+      component: () => import('../views/HikingMissions.vue'),
     },
   ],
 })

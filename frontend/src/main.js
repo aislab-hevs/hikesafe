@@ -12,18 +12,31 @@ import { aliases, md } from 'vuetify/iconsets/md'
 import App from './App.vue'
 import router from './router'
 
+const customLight = {
+  dark: false,
+  colors: {
+    'primary-dark': '#124D90',
+  },
+}
+
 const customDark = {
   dark: true,
   colors: {
-    'primary-dark': '#3d6cb3',
+    'primary-dark': '#3D6CB3',
   },
 }
 
 const vuetify = createVuetify({
   theme: {
-    defaultTheme: 'customDark',
+    defaultTheme: 'dark',
+    variations: {
+      colors: ['primary', 'secondary', 'surface-variant'],
+      lighten: 2,
+      darken: 2,
+    },
     themes: {
-      customDark,
+      light: customLight,
+      dark: customDark,
     },
   },
   icons: {

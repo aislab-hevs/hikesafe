@@ -40,5 +40,6 @@ defineProps({
 
 .sidebar-item:not(.active):hover:deep(i) {
   color: rgb(var(--v-theme-primary-dark));
+  opacity: 1;
 }
 </style>

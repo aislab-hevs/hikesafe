@@ -1,8 +1,8 @@
 <script setup>
-import { ref } from 'vue'
 import SidebarRow from '@/components/sidebar/SidebarRow.vue'
+import { useSidebarStore } from '@/stores/sidebar'
 
-const rail = ref(false)
+const sidebarStore = useSidebarStore()
 
 const content = [
   { title: 'Home', icon: 'home', path: '/home' },
@@ -11,15 +11,7 @@ const content = [
 </script>
 
 <template>
-  <v-navigation-drawer id="drawer" :rail="rail" permanent @click="rail = false">
-    <v-list-item>
-      <template #title>
-        <h3>HikeSafe</h3>
-      </template>
-    </v-list-item>
-
-    <v-divider />
-
+  <v-navigation-drawer id="drawer" :rail="sidebarStore.rail">
     <v-list density="default">
       <SidebarRow v-for="row in content" :key="row.path" :icon="row.icon" :path="row.path">
         {{ row.title }}

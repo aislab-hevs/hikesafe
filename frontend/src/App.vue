@@ -1,10 +1,12 @@
 <script setup>
 import { RouterView } from 'vue-router'
 import SidebarComponent from '@/components/sidebar/SidebarComponent.vue'
+import AppBar from './components/appbar/AppBar.vue'
 </script>
 
 <template>
   <v-app id="app-root">
+    <AppBar />
     <SidebarComponent />
     <v-main id="main">
       <RouterView />
