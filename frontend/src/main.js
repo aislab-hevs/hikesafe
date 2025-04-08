@@ -11,8 +11,6 @@ import { aliases, md } from 'vuetify/iconsets/md'
 
 import App from './App.vue'
 import router from './router'
-import KeycloakService from '@/service/KeycloakService.js'
-import AlertView from '@/views/AlertView.vue'
 
 const customLight = {
   dark: false,
@@ -48,17 +46,25 @@ const vuetify = createVuetify({
   },
 })
 
-function buildApp(rootComponent) {
-  const app = createApp(rootComponent)
+const app = createApp(App)
 
-  app.use(vuetify)
-  app.use(createPinia())
-  app.use(router)
+app.use(vuetify)
+app.use(createPinia())
+app.use(router)
 
-  app.mount('#app')
-}
+app.mount('#app')
 
-KeycloakService.initKeycloak(
-  () => buildApp(App),
-  () => buildApp(AlertView),
-)
+// function buildApp(rootComponent) {
+//   const app = createApp(rootComponent)
+//
+//   app.use(vuetify)
+//   app.use(createPinia())
+//   app.use(router)
+//
+//   app.mount('#app')
+// }
+
+// KeycloakService.initKeycloak(
+//   () => buildApp(App),
+//   () => buildApp(AlertView),
+// )

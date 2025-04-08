@@ -2,15 +2,32 @@
 import { RouterView } from 'vue-router'
 import SidebarComponent from '@/components/sidebar/SidebarComponent.vue'
 import AppBar from './components/appbar/AppBar.vue'
+import KeycloakService from '@/service/KeycloakService.js'
+import AlertView from '@/views/AlertView.vue'
+import { ref } from 'vue'
+
+const loaded = ref(false)
+const success = ref(false)
+
+KeycloakService.initKeycloak(
+  () => {
+    loaded.value = true
+    success.value = true
+  },
+  () => (loaded.value = true),
+)
 </script>
 
 <template>
   <v-app id="app-root">
-    <AppBar />
-    <SidebarComponent />
-    <v-main id="main">
-      <RouterView />
-    </v-main>
+    <div v-if="success">
+      <AppBar />
+      <SidebarComponent />
+      <v-main id="main">
+        <RouterView />
+      </v-main>
+    </div>
+    <AlertView v-if="loaded && !success" />
   </v-app>
 </template>
 
