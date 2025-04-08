@@ -1,10 +1,22 @@
 <script setup>
-const items = [
-  {
-    title: 'Login',
-    click: () => {},
-  },
-]
+import KeycloakService from '@/service/KeycloakService.js'
+import { computed } from 'vue'
+
+let items
+
+if (KeycloakService.isLoggedIn.value) {
+  items = [{ title: 'Logout', click: KeycloakService.doLogout }]
+} else {
+  items = [{ title: 'Login', click: KeycloakService.doLogin }]
+}
+
+const userInitials = computed(() => {
+  if (KeycloakService.isLoggedIn.value) {
+    const { firstName, lastName } = KeycloakService.getUserInfo()
+    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
+  }
+  return ''
+})
 </script>
 
 <template>
@@ -14,8 +26,8 @@ const items = [
         id="avatar"
         v-bind="props"
         :class="isHovering ? `bg-secondary-darken-1` : 'bg-secondary'"
-        text="test"
-        icon="person"
+        :text="userInitials"
+        :icon="KeycloakService.isLoggedIn.value ? '' : 'person'"
       />
     </template>
   </v-hover>

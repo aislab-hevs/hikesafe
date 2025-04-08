@@ -11,7 +11,7 @@ const content = [
 </script>
 
 <template>
-  <v-navigation-drawer id="drawer" :rail="sidebarStore.rail">
+  <v-navigation-drawer id="drawer" :rail="sidebarStore.rail" permanent>
     <v-list density="default">
       <SidebarRow v-for="row in content" :key="row.path" :icon="row.icon" :path="row.path">
         {{ row.title }}
