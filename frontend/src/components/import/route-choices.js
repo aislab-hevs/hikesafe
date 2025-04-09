@@ -53,11 +53,11 @@ const ObstacleSizes = [
 
 const SteepnessSizes = [
   { value: 0, title: 'None' },
-  { value: 1, title: '≤ 10° ou < 18%' },
-  { value: 2, title: '11-20° ou 18-36%' },
-  { value: 3, title: '21-30° ou 37-58%' },
-  { value: 4, title: '31-40° ou 59-83%' },
-  { value: 5, title: '> 40° ou > 83%' },
+  { value: 1, title: '< 10° or < 18%' },
+  { value: 2, title: '10-20° or 18-36%' },
+  { value: 3, title: '21-30° or 37-58%' },
+  { value: 4, title: '31-40° or 59-83%' },
+  { value: 5, title: '> 40° or > 83%' },
 ]
 
 const WidthSizes = [
@@ -69,7 +69,11 @@ const WidthSizes = [
   { value: 5, title: '≤ 30 cm' },
 ]
 
-const Types = ['Round trip', 'Loop', 'One way']
+const Types = [
+  { value: 0, title: 'Round trip' },
+  { value: 1, title: 'Loop' },
+  { value: 2, title: 'One way' },
+]
 
 const RouteChoices = {
   TechnicalLevels,

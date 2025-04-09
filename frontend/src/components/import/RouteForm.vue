@@ -7,7 +7,7 @@ const variant = 'outlined'
 
 const name = ref('')
 const description = ref('')
-const type = ref(RouteChoices.Types[0])
+const type = ref(0)
 const technicalLevel = ref(0)
 const riskLevel = ref(0)
 const physicalLevel = ref(0)
@@ -23,7 +23,7 @@ const duration = ref(0)
 const distance = ref(0)
 
 const ladders = ref(false)
-const suspensionBridges = ref(false)
+const bridges = ref(false)
 const stairs = ref(false)
 const vertigo = ref(false)
 
@@ -46,7 +46,7 @@ const getData = () => ({
   distance: distance.value,
   features: {
     ladders: ladders.value,
-    suspensionBridges: suspensionBridges.value,
+    bridges: bridges.value,
     stairs: stairs.value,
     vertigo: vertigo.value,
   },
@@ -237,7 +237,7 @@ defineExpose({
         </v-col>
         <v-col cols="12" md="6" sm="6" class="column">
           <v-checkbox
-            v-model="suspensionBridges"
+            v-model="bridges"
             color="primary"
             :density="density"
             hide-details

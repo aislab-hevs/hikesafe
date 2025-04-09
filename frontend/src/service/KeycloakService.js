@@ -9,7 +9,14 @@ const keycloak = new Keycloak({
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT,
 })
 
-const initKeycloak = (onSuccess, onError, onLogout = () => {}) => {
+keycloak.onTokenExpired = () => {
+  console.log('tokenExpired')
+  keycloak.updateToken(1).catch(() => {
+    doLogout()
+  })
+}
+
+const initKeycloak = (onSuccess, onError) => {
   keycloak
     .init({
       onLoad: 'check-sso',
@@ -17,12 +24,6 @@ const initKeycloak = (onSuccess, onError, onLogout = () => {}) => {
       silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
     })
     .then((authenticated) => {
-      keycloak.onTokenExpired = () =>
-        keycloak.updateToken(5).catch(() => {
-          doLogout()
-          onLogout()
-        })
-
       isLoggedIn.value = authenticated
       onSuccess(authenticated)
     })
@@ -45,6 +46,9 @@ const doLogout = () => {
 
 const getAccessToken = () => keycloak.token
 
+const updateToken = (successCallback) =>
+  keycloak.updateToken(5).then(successCallback).catch(doLogin)
+
 const getUserInfo = () => ({
   id: keycloak.tokenParsed?.sub,
   username: keycloak.idTokenParsed?.preferred_username,
@@ -55,11 +59,12 @@ const getUserInfo = () => ({
 })
 
 const KeycloakService = {
+  isLoggedIn,
   initKeycloak,
   doLogin,
   doLogout,
   getAccessToken,
-  isLoggedIn,
+  updateToken,
   getUserInfo,
 }
 
