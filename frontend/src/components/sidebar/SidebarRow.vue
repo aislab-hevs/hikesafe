@@ -20,12 +20,12 @@ defineProps({
     border-left-color 250ms ease-in-out;
   border-left-width: 0;
   border-left-style: solid;
-  border-left-color: rgb(var(--v-theme-primary-dark));
+  border-left-color: rgb(var(--v-theme-primary-darken-1));
 }
 
 .sidebar-item:hover {
   border-left-width: 4px;
-  border-left-color: rgb(var(--v-theme-primary-dark));
+  border-left-color: rgb(var(--v-theme-primary-darken-1));
 }
 
 .sidebar-item.active {
@@ -39,7 +39,7 @@ defineProps({
 }
 
 .sidebar-item:not(.active):hover:deep(i) {
-  color: rgb(var(--v-theme-primary-dark));
+  color: rgb(var(--v-theme-primary-darken-1));
   opacity: 1;
 }
 </style>

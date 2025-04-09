@@ -7,6 +7,7 @@ const sidebarStore = useSidebarStore()
 const content = [
   { title: 'Home', icon: 'home', path: '/home' },
   { title: 'Missions', icon: 'map', path: '/missions' },
+  { title: 'Import', icon: 'upload', path: '/import' },
 ]
 </script>
 

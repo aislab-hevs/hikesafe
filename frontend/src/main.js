@@ -2,6 +2,8 @@ import 'vuetify/styles'
 import 'material-design-icons-iconfont/dist/material-design-icons.css'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-geosearch/dist/geosearch.css'
+import '@fortawesome/fontawesome-free/css/all.css'
+import 'leaflet.awesome-markers/dist/leaflet.awesome-markers.css'
 import './assets/base.css'
 
 import { createApp } from 'vue'
@@ -14,16 +16,12 @@ import router from './router'
 
 const customLight = {
   dark: false,
-  colors: {
-    'primary-dark': '#124D90',
-  },
+  colors: {},
 }
 
 const customDark = {
   dark: true,
-  colors: {
-    'primary-dark': '#3D6CB3',
-  },
+  colors: {},
 }
 
 const vuetify = createVuetify({
@@ -53,18 +51,3 @@ app.use(createPinia())
 app.use(router)
 
 app.mount('#app')
-
-// function buildApp(rootComponent) {
-//   const app = createApp(rootComponent)
-//
-//   app.use(vuetify)
-//   app.use(createPinia())
-//   app.use(router)
-//
-//   app.mount('#app')
-// }
-
-// KeycloakService.initKeycloak(
-//   () => buildApp(App),
-//   () => buildApp(AlertView),
-// )
