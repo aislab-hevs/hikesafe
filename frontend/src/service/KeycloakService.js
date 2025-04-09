@@ -10,8 +10,7 @@ const keycloak = new Keycloak({
 })
 
 keycloak.onTokenExpired = () => {
-  console.log('tokenExpired')
-  keycloak.updateToken(1).catch(() => {
+  keycloak.updateToken(5).catch(() => {
     doLogout()
   })
 }

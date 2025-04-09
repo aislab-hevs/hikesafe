@@ -60,8 +60,20 @@ const importGpxData = async (data) => {
   return response.data
 }
 
+const getAllRoutes = async () => {
+  const response = await HikeSafeInstance.get('routes/')
+  return response.data
+}
+
+const getRoute = async (routeId) => {
+  const response = await HikeSafeInstance.get(`routes/${routeId}`)
+  return response.data
+}
+
 const HikeSafeService = {
   importGpxData,
+  getAllRoutes,
+  getRoute,
 }
 
 export default HikeSafeService

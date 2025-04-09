@@ -1,4 +1,5 @@
 from geoalchemy2 import Geometry
+from geoalchemy2.shape import to_shape
 from sqlalchemy import Integer, String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -32,4 +33,37 @@ class Route(Base):
     stairs: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     vertigo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    points: Mapped[str] = mapped_column(Geometry(geometry_type='LINESTRING', srid=4326), nullable=False)
+    points = mapped_column(Geometry(geometry_type='LINESTRING', srid=4326), nullable=False)
+
+    def to_json(self, include_points=False):
+        points = {}
+        if include_points:
+            points['points'] = list(map(
+                lambda coord: {'lat': coord[0], 'lng': coord[1]},
+                to_shape(self.points).coords
+            ))
+
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'type': self.type,
+            'technical_level': self.technical_level,
+            'risk_level': self.risk_level,
+            'physical_level': self.physical_level,
+            'max_irregularity': self.max_irregularity,
+            'max_instability': self.max_instability,
+            'max_slipperiness': self.max_slipperiness,
+            'max_obstacle_size': self.max_obstacle_size,
+            'max_steepness': self.max_steepness,
+            'max_width': self.max_width,
+            'lowest_elevation': self.lowest_elevation,
+            'highest_elevation': self.highest_elevation,
+            'duration': self.duration,
+            'distance': self.distance,
+            'ladders': self.ladders,
+            'bridges': self.bridges,
+            'stairs': self.stairs,
+            'vertigo': self.vertigo,
+            **points
+        }

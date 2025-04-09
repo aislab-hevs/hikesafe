@@ -81,7 +81,6 @@ class RouteSchema(BaseModel):
                 coords = []
                 for coord in self.data:
                     coords.append(f'{coord.lat} {coord.lng}')
-                ', '.join(coords)
                 route.points = f'LINESTRING({', '.join(coords)})'
             else:
                 setattr(route, key, getattr(self, key))

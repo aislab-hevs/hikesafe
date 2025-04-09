@@ -27,6 +27,8 @@ function handleImport() {
   HikeSafeService.importGpxData(data)
 }
 
+function handlePods() {}
+
 function updateMap(result) {
   const group = mapRef.value.getGroup('route')
   const map = mapRef.value.getMap()
@@ -84,7 +86,7 @@ const ready = (map) => {
     <div class="form-section">
       <GpxDropZone @upload="onUpload" />
       <RouteForm ref="formRef" />
-      <v-btn color="info">Find PODs</v-btn>
+      <v-btn color="info" @click="handlePods">Find PODs</v-btn>
       <v-btn color="success" @click="handleImport">Import</v-btn>
     </div>
     <LMap

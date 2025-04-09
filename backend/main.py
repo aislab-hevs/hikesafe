@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from configuration.database import Base, engine
 from configuration.keycloak import add_keycloak_middleware
 from routes.data_import import data_import_router
+from routes.routes import route_router
 from routes.users import user_router
 
 
@@ -28,6 +29,7 @@ app.add_middleware(
     allow_headers=['*']
 )
 
+app.include_router(route_router, prefix='/routes', tags=['routes'])
 app.include_router(user_router, prefix="/users", tags=["users"])
 app.include_router(data_import_router, prefix="/import", tags=["import"])
 
