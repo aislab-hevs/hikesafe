@@ -28,7 +28,7 @@ async def map_user(userinfo: Dict[str, Any]) -> User:
 
 
 def add_keycloak_middleware(app):
-    setup_keycloak_middleware(app, keycloak_config, user_mapper=map_user)
+    setup_keycloak_middleware(app, keycloak_config, user_mapper=map_user, exclude_patterns=['/public/*'])
 
 
 async def get_user(request: Request, db: Session = Depends(get_db)) -> User:

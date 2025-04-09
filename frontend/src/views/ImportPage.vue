@@ -6,6 +6,7 @@ import { ref } from 'vue'
 import * as L from 'leaflet'
 import MapMarkers from '@/lib/map-markers.js'
 import RouteForm from '@/components/import/RouteForm.vue'
+import HikeSafeService from '@/service/HikeSafeService.js'
 
 const mapRef = ref()
 const formRef = ref()
@@ -21,8 +22,9 @@ function onUpload(result) {
 }
 
 function handleImport() {
-  console.log(uploadResult)
-  console.log(formRef.value.getData())
+  const data = formRef.value.getData()
+  data.data = uploadResult
+  HikeSafeService.importGpxData(data)
 }
 
 function updateMap(result) {
