@@ -1,0 +1,120 @@
+<script setup>
+import GpxDropZone from '@/components/import/GpxDropZone.vue'
+import LMap from '@/components/map/LMap.vue'
+import MapLayers from '@/lib/map-layers.js'
+import { ref } from 'vue'
+import * as L from 'leaflet'
+import MapMarkers from '@/lib/map-markers.js'
+import RouteForm from '@/components/import/RouteForm.vue'
+
+const mapRef = ref()
+const formRef = ref()
+let uploadResult = []
+
+function onUpload(result) {
+  if (result.length) {
+    updateMap(result)
+    initializeForm(result)
+  }
+
+  uploadResult = result
+}
+
+function handleImport() {
+  console.log(uploadResult)
+  console.log(formRef.value.getData())
+}
+
+function updateMap(result) {
+  const group = mapRef.value.getGroup('route')
+  const map = mapRef.value.getMap()
+  group.clearLayers()
+
+  const points = result.map(({ lat, lng }) => L.latLng(lat, lng))
+  const line = L.polyline(points, { color: 'red', weight: 8 }).addTo(group)
+
+  L.marker(points[0], { icon: MapMarkers.start }).addTo(group)
+  L.marker(points[points.length - 1], { icon: MapMarkers.end }).addTo(group)
+
+  const center = line.getBounds().getCenter()
+  map.flyTo(center, 14)
+}
+
+function initializeForm(result) {
+  if (!result[0].ele) return
+
+  let minElevation = result[0].ele
+  let maxElevation = result[0].ele
+  let distance = 0
+
+  const calculateDistance = (point1, point2) => {
+    const firstPoint = L.latLng(point1.lat, point1.lng)
+    const secondPoint = L.latLng(point2.lat, point2.lng)
+
+    return firstPoint.distanceTo(secondPoint)
+  }
+
+  for (let i = 1; i < result.length; i++) {
+    minElevation = Math.min(minElevation, result[i].ele)
+    maxElevation = Math.max(maxElevation, result[i].ele)
+
+    distance += calculateDistance(result[i - 1], result[i])
+  }
+
+  formRef.value.setLowestElevation(Math.round(minElevation))
+  formRef.value.setHighestElevation(Math.round(maxElevation))
+  formRef.value.setDistance(Math.round(distance))
+}
+
+const ready = (map) => {
+  const baseMaps = {
+    OpenStreetMap: MapLayers.openStreetMap,
+    OpenTopoMap: MapLayers.openTopoMap,
+    SwissTopo: MapLayers.swissTopo,
+  }
+
+  L.control.layers(baseMaps).addTo(map)
+}
+</script>
+
+<template>
+  <div class="import-page">
+    <div class="form-section">
+      <GpxDropZone @upload="onUpload" />
+      <RouteForm ref="formRef" />
+      <v-btn color="info">Find PODs</v-btn>
+      <v-btn color="success" @click="handleImport">Import</v-btn>
+    </div>
+    <LMap
+      ref="mapRef"
+      :center="[46.283013, 7.538609]"
+      :layers="[MapLayers.swissTopo]"
+      :groups="['route']"
+      :zoom="14"
+      class="map"
+      @ready="ready"
+    />
+  </div>
+</template>
+
+<style scoped>
+.import-page {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  margin: 1rem;
+}
+
+.form-section {
+  width: 60%;
+  margin-right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+:deep(.map) {
+  width: 40%;
+  height: 100%;
+}
+</style>

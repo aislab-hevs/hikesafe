@@ -20,13 +20,13 @@ KeycloakService.initKeycloak(
 
 <template>
   <v-app id="app-root">
-    <div v-if="success">
+    <template v-if="success">
       <AppBar />
       <SidebarComponent />
       <v-main id="main">
         <RouterView />
       </v-main>
-    </div>
+    </template>
     <AlertView v-if="loaded && !success" />
   </v-app>
 </template>

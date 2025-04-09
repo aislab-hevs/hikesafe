@@ -18,11 +18,6 @@ const ready = (map) => {
   <div id="root">
     <LMap
       :layers="[MapLayers.swissTopo, MapLayers.openTopoMap, MapLayers.openStreetMap]"
-      :center="[46.198526, 7.3824137]"
-      :max-bounds="[
-        [45.77327047688937, 5.762430875893345],
-        [47.98624517426206, 10.646740760594106],
-      ]"
       :min-zoom="9"
       search
       class="map"

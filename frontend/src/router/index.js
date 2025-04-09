@@ -15,6 +15,11 @@ const router = createRouter({
       name: 'missions',
       component: () => import('../views/HikingMissions.vue'),
     },
+    {
+      path: '/import',
+      name: 'import',
+      component: () => import('../views/ImportPage.vue'),
+    },
   ],
 })
 
