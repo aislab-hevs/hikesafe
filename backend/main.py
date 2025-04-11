@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from configuration.database import Base, engine
 from configuration.keycloak import add_keycloak_middleware
 from routes.data_import import data_import_router
-from routes.routes import route_router
+from routes.route import route_router
 from routes.users import user_router
 
 

@@ -4,7 +4,7 @@ from fastapi.params import Depends
 from sqlalchemy.orm import Session
 
 from configuration.database import get_db
-from schemas.routes import RouteSchema
+from schemas.route import RouteSchema
 
 data_import_router = APIRouter()
 
@@ -18,4 +18,4 @@ async def import_gpx(route: RouteSchema, response: Response, db: Session = Depen
 
         return {'message': 'Route has been successfully imported.'}
     except sqlalchemy.exc.IntegrityError:
-        return HTTPException(status_code=400, detail='Route has been already imported')
+        raise HTTPException(status_code=400, detail='Route has been already imported')

@@ -3,7 +3,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from configuration.database import get_db
-from models.routes import Route
+from models.route import Route
 
 route_router = APIRouter()
 
