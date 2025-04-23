@@ -39,7 +39,16 @@ async function handleImport() {
   }
 }
 
-function handlePods() {}
+async function handlePods() {
+  const data = await HikeSafeService.findPods(uploadResult)
+  const group = mapRef.value.getGroup('route')
+
+  const points = data.map(({ location }) => L.latLng(location.lat, location.lng))
+
+  points.forEach((point) => {
+    L.marker(point).addTo(group)
+  })
+}
 
 function updateMap(result) {
   const group = mapRef.value.getGroup('route')

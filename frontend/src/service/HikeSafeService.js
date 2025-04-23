@@ -70,10 +70,24 @@ const getRoute = async (routeId) => {
   return response.data
 }
 
+const findPods = async (routeData) => {
+  const response = await HikeSafeInstance.post('/pod/search/', routeData)
+  return response.data
+}
+
+const getPodImage = async (imageId) => {
+  const response = await HikeSafeInstance.get(`pod/image/${imageId}/`, {
+    responseType: 'blob',
+  })
+  return URL.createObjectURL(response.data)
+}
+
 const HikeSafeService = {
   importGpxData,
   getAllRoutes,
   getRoute,
+  findPods,
+  getPodImage,
 }
 
 export default HikeSafeService
