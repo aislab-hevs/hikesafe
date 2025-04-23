@@ -1,7 +1,7 @@
 <script setup>
 import LMap from '@/components/map/LMap.vue'
 import MapLayers from '@/lib/map-layers.js'
-import * as L from 'leaflet'
+import L from 'leaflet'
 
 const ready = (map) => {
   const baseMaps = {

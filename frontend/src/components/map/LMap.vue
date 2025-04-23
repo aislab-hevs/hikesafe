@@ -1,6 +1,6 @@
 <script setup lang="js">
 import { markRaw, onBeforeUnmount, onMounted } from 'vue'
-import * as L from 'leaflet'
+import L from 'leaflet'
 import { GeoSearchControl } from 'leaflet-geosearch'
 import { GeoAdminProvider } from '@/lib/geo-admin-provider.js'
 
