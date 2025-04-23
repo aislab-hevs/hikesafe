@@ -13,6 +13,8 @@ const mapRef = ref()
 const formRef = ref()
 let uploadResult = []
 
+const { sendMessage, sendErrorMessage } = useSnackbar()
+
 function onUpload(result) {
   if (result.length) {
     updateMap(result)
@@ -22,10 +24,19 @@ function onUpload(result) {
   uploadResult = result
 }
 
-function handleImport() {
-  const data = formRef.value.getData()
-  data.data = uploadResult
-  HikeSafeService.importGpxData(data)
+async function handleImport() {
+  try {
+    const data = formRef.value.getData()
+    data.data = uploadResult
+    await HikeSafeService.importGpxData(data)
+    sendMessage('Route has been imported successfully.')
+  } catch (event) {
+    if (event.status === 400) {
+      sendErrorMessage('Route with this name already exists.')
+    } else {
+      sendErrorMessage('Something went wrong.')
+    }
+  }
 }
 
 function handlePods() {}
