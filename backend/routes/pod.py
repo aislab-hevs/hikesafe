@@ -1,0 +1,45 @@
+from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
+from geoalchemy2.shape import from_shape
+from shapely.geometry.linestring import LineString
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from configuration.database import get_db
+from models.pod import POD, PodImage
+from schemas.route import RouteData
+
+pod_router = APIRouter()
+
+
+@pod_router.post("/search/")
+async def get_pods(route_data: List[RouteData], db: Session = Depends(get_db)):
+    coordinates = list(map(lambda data: (data.lat, data.lng), route_data))
+    route = LineString(coordinates)
+
+    pods = db.query(POD).filter(POD.location.ST_DWithin(from_shape(route, srid=4326), 0.00009)).all()
+    return [pod.to_json() for pod in pods]
+
+
+@pod_router.get("/{pod_id}/")
+async def get_pod(pod_id: int, db: Session = Depends(get_db)):
+    try:
+        pod = db.query(POD).filter(POD.id == pod_id).one_or_none()
+        if pod is None:
+            raise HTTPException(status_code=404, detail="POD not found")
+        return pod.to_json()
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Something went wrong while getting the POD.")
+
+
+@pod_router.get("/image/{image_id}", response_class=FileResponse)
+async def get_pod_image(image_id: int, db: Session = Depends(get_db)):
+    try:
+        image = db.query(PodImage).filter(PodImage.id == image_id).one_or_none()
+        if image is None:
+            raise HTTPException(status_code=404, detail="POD not found")
+        return f'./data/{image.name}'
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Something went wrong while getting the POD image.")
