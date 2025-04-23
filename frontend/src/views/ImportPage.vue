@@ -12,6 +12,7 @@ import useSnackbar from '@/composables/useSnackbar.js'
 const mapRef = ref()
 const formRef = ref()
 let uploadResult = []
+let pods = []
 
 const { sendMessage, sendErrorMessage } = useSnackbar()
 
@@ -19,6 +20,7 @@ function onUpload(result) {
   if (result.length) {
     updateMap(result)
     initializeForm(result)
+    loadPods(result)
   }
 
   uploadResult = result
@@ -39,14 +41,16 @@ async function handleImport() {
   }
 }
 
-async function handlePods() {
-  const data = await HikeSafeService.findPods(uploadResult)
-  const group = mapRef.value.getGroup('route')
+async function loadPods(result) {
+  const group = mapRef.value.getGroup('pods')
+  group.clearLayers()
 
-  const points = data.map(({ location }) => L.latLng(location.lat, location.lng))
+  pods = await HikeSafeService.findPods(result)
 
-  points.forEach((point) => {
-    L.marker(point).addTo(group)
+  pods.forEach((pod) => {
+    const point = L.latLng(pod.location.lat, pod.location.lng)
+    const level = pod?.technicalLevel
+    L.marker(point, { icon: MapMarkers.pod(level) }).addTo(group)
   })
 }
 
@@ -107,14 +111,13 @@ const ready = (map) => {
     <div class="form-section">
       <GpxDropZone @upload="onUpload" />
       <RouteForm ref="formRef" />
-      <v-btn color="info" @click="handlePods">Find PODs</v-btn>
-      <v-btn color="success" @click="handleImport">Import</v-btn>
+      <v-btn color="success" style="margin-top: auto" @click="handleImport">Import</v-btn>
     </div>
     <LMap
       ref="mapRef"
       :center="[46.283013, 7.538609]"
       :layers="[MapLayers.swissTopo]"
-      :groups="['route']"
+      :groups="['route', 'pods']"
       :zoom="14"
       class="map"
       @ready="ready"
@@ -131,7 +134,7 @@ const ready = (map) => {
 }
 
 .form-section {
-  width: 60%;
+  width: 50%;
   margin-right: 1rem;
   display: flex;
   flex-direction: column;
@@ -139,7 +142,7 @@ const ready = (map) => {
 }
 
 :deep(.map) {
-  width: 40%;
+  width: 50%;
   height: 100%;
 }
 </style>

@@ -1,6 +1,8 @@
 import 'leaflet.awesome-markers'
 import L from 'leaflet'
 
+const dangerColors = ['green', 'blue', 'orange', 'red', 'black']
+
 const start = L.AwesomeMarkers.icon({
   icon: 'flag',
   prefix: 'fa',
@@ -13,9 +15,17 @@ const end = L.AwesomeMarkers.icon({
   markerColor: 'red',
 })
 
+const pod = (color = 0) =>
+  L.AwesomeMarkers.icon({
+    icon: 'exclamation-triangle',
+    prefix: 'fa',
+    markerColor: dangerColors[color],
+  })
+
 const MapMarkers = {
   start,
   end,
+  pod,
 }
 
 export default MapMarkers
