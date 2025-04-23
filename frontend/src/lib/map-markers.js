@@ -1,4 +1,5 @@
 import 'leaflet.awesome-markers'
+import L from 'leaflet'
 
 const start = L.AwesomeMarkers.icon({
   icon: 'flag',

@@ -1,4 +1,4 @@
-import * as L from 'leaflet'
+import L from 'leaflet'
 
 const swissTopo = L.tileLayer(
   'https://wmts10.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg',
