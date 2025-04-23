@@ -5,6 +5,7 @@ import AppBar from './components/appbar/AppBar.vue'
 import KeycloakService from '@/service/KeycloakService.js'
 import AlertView from '@/views/AlertView.vue'
 import { ref } from 'vue'
+import MessageSnackbar from '@/components/MessageSnackbar.vue'
 
 const loaded = ref(false)
 const success = ref(false)
@@ -26,6 +27,7 @@ KeycloakService.initKeycloak(
       <v-main id="main">
         <RouterView />
       </v-main>
+      <MessageSnackbar />
     </template>
     <AlertView v-if="loaded && !success" />
   </v-app>
