@@ -8,11 +8,15 @@ import MapMarkers from '@/lib/map-markers.js'
 import RouteForm from '@/components/import/RouteForm.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'
+import PodDialog from '@/components/import/PodDialog.vue'
 
 const mapRef = ref()
 const formRef = ref()
+const openDialog = ref(false)
+
 let uploadResult = []
 let pods = []
+let currentPod = null
 
 const { sendMessage, sendErrorMessage } = useSnackbar()
 
@@ -50,7 +54,11 @@ async function loadPods(result) {
   pods.forEach((pod) => {
     const point = L.latLng(pod.location.lat, pod.location.lng)
     const level = pod?.technicalLevel
-    L.marker(point, { icon: MapMarkers.pod(level) }).addTo(group)
+    const marker = L.marker(point, { icon: MapMarkers.pod(level - 1) }).addTo(group)
+    marker.on('click', () => {
+      currentPod = pod
+      openDialog.value = true
+    })
   })
 }
 
@@ -123,6 +131,7 @@ const ready = (map) => {
       @ready="ready"
     />
   </div>
+  <PodDialog v-model="openDialog" :pod="currentPod" />
 </template>
 
 <style scoped>

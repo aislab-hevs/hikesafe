@@ -34,7 +34,7 @@ async def get_pod(pod_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="Something went wrong while getting the POD.")
 
 
-@pod_router.get("/image/{image_id}", response_class=FileResponse)
+@pod_router.get("/image/{image_id}/", response_class=FileResponse)
 async def get_pod_image(image_id: int, db: Session = Depends(get_db)):
     try:
         image = db.query(PodImage).filter(PodImage.id == image_id).one_or_none()
