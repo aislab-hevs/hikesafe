@@ -6,7 +6,7 @@ defineProps({
   bottomBorder: { type: Boolean, default: true },
 })
 
-const colors = ['#72B026', '#37A8DA', '#F59630', '#D13D29', 'black']
+const colors = ['#72B026', '#37A8DA', '#D152B8', '#F59630', '#D13D29']
 </script>
 
 <template>

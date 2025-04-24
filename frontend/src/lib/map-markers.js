@@ -1,7 +1,7 @@
 import 'leaflet.awesome-markers'
 import L from 'leaflet'
 
-const dangerColors = ['green', 'blue', 'orange', 'red', 'black']
+const dangerColors = ['green', 'blue', 'purple', 'orange', 'red']
 
 const start = L.AwesomeMarkers.icon({
   icon: 'flag',
