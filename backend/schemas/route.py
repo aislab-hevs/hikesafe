@@ -48,8 +48,8 @@ class RouteSchema(BaseModel):
     obstacle_height_level: int
     longitudinal_gradient_level: int
     width_level: int
-    lowest_elevation: int
-    highest_elevation: int
+    height_gain: int
+    height_loss: int
 
     duration: int
     distance: int

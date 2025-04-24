@@ -34,6 +34,11 @@ function onUpload(result, file) {
 
 async function handleImport() {
   try {
+    if (!formRef.value.validate()) {
+      sendErrorMessage('All fields need to be filled out.')
+      return
+    }
+
     const data = formRef.value.getData()
     data.data = uploadResult
     await HikeSafeService.importGpxData(data)
@@ -83,8 +88,8 @@ function updateMap(result) {
 function initializeForm(result) {
   if (!result[0].ele) return
 
-  let minElevation = result[0].ele
-  let maxElevation = result[0].ele
+  let heightGain = 0
+  let heightLoss = 0
   let distance = 0
 
   const calculateDistance = (point1, point2) => {
@@ -95,14 +100,16 @@ function initializeForm(result) {
   }
 
   for (let i = 1; i < result.length; i++) {
-    minElevation = Math.min(minElevation, result[i].ele)
-    maxElevation = Math.max(maxElevation, result[i].ele)
+    const elevationDifference = result[i].ele - result[i - 1].ele
+
+    if (elevationDifference > 0) heightGain += elevationDifference
+    else heightLoss -= elevationDifference
 
     distance += calculateDistance(result[i - 1], result[i])
   }
 
-  formRef.value.setField('lowestElevation', Math.round(minElevation))
-  formRef.value.setField('highestElevation', Math.round(maxElevation))
+  formRef.value.setField('heightGain', Math.round(heightGain))
+  formRef.value.setField('heightLoss', Math.round(heightLoss))
   formRef.value.setField('distance', Math.round(distance))
 }
 

@@ -17,8 +17,8 @@ const slipperinessLevel = ref(0)
 const obstacleHeightLevel = ref(0)
 const longitudinalGradientLevel = ref(0)
 const widthLevel = ref(0)
-const lowestElevation = ref(0)
-const highestElevation = ref(0)
+const heightLoss = ref(0)
+const heightGain = ref(0)
 const duration = ref(0)
 const distance = ref(0)
 
@@ -26,6 +26,8 @@ const hasLadders = ref(false)
 const hasBridges = ref(false)
 const hasStairs = ref(false)
 const isVertigo = ref(false)
+
+const errors = ref([])
 
 const fields = {
   name,
@@ -40,8 +42,8 @@ const fields = {
   obstacleHeightLevel,
   longitudinalGradientLevel,
   widthLevel,
-  lowestElevation,
-  highestElevation,
+  heightLoss,
+  heightGain,
   duration,
   distance,
   hasLadders,
@@ -63,8 +65,8 @@ const getData = () => ({
   obstacleHeightLevel: obstacleHeightLevel.value,
   longitudinalGradientLevel: longitudinalGradientLevel.value,
   widthLevel: widthLevel.value,
-  lowestElevation: lowestElevation.value,
-  highestElevation: highestElevation.value,
+  heightLoss: heightLoss.value,
+  heightGain: heightGain.value,
   duration: duration.value,
   distance: distance.value,
   features: {
@@ -76,10 +78,29 @@ const getData = () => ({
 })
 
 const setField = (key, value) => (fields[key].value = value)
+const validate = () => {
+  const currentErrors = []
+  const keys = Object.keys(fields)
+
+  if (name.value === '') currentErrors.push('name')
+
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]
+    const field = fields[key]
+
+    if (typeof field.value === 'number' && key !== 'type') {
+      if (!field.value) currentErrors.push(key)
+    }
+  }
+
+  errors.value = currentErrors
+  return !currentErrors.length
+}
 
 defineExpose({
   getData,
   setField,
+  validate,
 })
 </script>
 
@@ -92,6 +113,7 @@ defineExpose({
         :variant="variant"
         :density="density"
         label="Name"
+        :error="errors.includes('name') && name === ''"
       />
       <v-text-field
         class="input"
@@ -118,6 +140,7 @@ defineExpose({
         :density="density"
         label="Technical level"
         :items="RouteChoices.TechnicalLevels"
+        :error="errors.includes('technicalLevel') && !technicalLevel"
       />
     </div>
 
@@ -129,6 +152,7 @@ defineExpose({
         :density="density"
         label="Risk level"
         :items="RouteChoices.RiskLevels"
+        :error="errors.includes('riskLevel') && !riskLevel"
       />
       <v-select
         class="input"
@@ -137,6 +161,7 @@ defineExpose({
         :density="density"
         label="Physical level"
         :items="RouteChoices.PhysicalLevels"
+        :error="errors.includes('physicalLevel') && !physicalLevel"
       />
     </div>
 
@@ -148,6 +173,7 @@ defineExpose({
         :density="density"
         label="Maximum irregularity"
         :items="RouteChoices.IrregularityLevels"
+        :error="errors.includes('irregularLevel') && !irregularLevel"
       />
       <v-select
         class="input"
@@ -156,6 +182,7 @@ defineExpose({
         :density="density"
         label="Maximum instability"
         :items="RouteChoices.InstabilityLevels"
+        :error="errors.includes('instabilityLevel') && !instabilityLevel"
       />
     </div>
 
@@ -167,6 +194,7 @@ defineExpose({
         :density="density"
         label="Maximum slipperiness"
         :items="RouteChoices.SlipperinessLevels"
+        :error="errors.includes('slipperinessLevel') && !slipperinessLevel"
       />
       <v-select
         class="input"
@@ -175,6 +203,7 @@ defineExpose({
         :density="density"
         label="Maximum obstacle height"
         :items="RouteChoices.ObstacleHeights"
+        :error="errors.includes('obstacleHeightLevel') && !obstacleHeightLevel"
       />
     </div>
 
@@ -186,6 +215,7 @@ defineExpose({
         :density="density"
         label="Maximum longitudinal gradient"
         :items="RouteChoices.LongitudinalGradientLevels"
+        :error="errors.includes('longitudinalGradientLevel') && !longitudinalGradientLevel"
       />
       <v-select
         class="input"
@@ -194,29 +224,32 @@ defineExpose({
         :density="density"
         label="Maximum width"
         :items="RouteChoices.WidthSizes"
+        :error="errors.includes('widthLevel') && !widthLevel"
       />
     </div>
 
     <div class="form-section">
       <v-number-input
         class="input"
-        v-model="lowestElevation"
+        v-model="heightGain"
         :variant="variant"
         :density="density"
         :min="0"
         suffix="m"
         control-variant="hidden"
-        label="Lowest elevation"
+        label="Height gain"
+        :error="errors.includes('heightGain') && !heightGain"
       />
       <v-number-input
         class="input"
-        v-model="highestElevation"
+        v-model="heightLoss"
         :variant="variant"
         :density="density"
         :min="0"
         suffix="m"
         control-variant="hidden"
-        label="Highest elevation"
+        label="Height loss"
+        :error="errors.includes('heightLoss') && !heightLoss"
       />
     </div>
 
@@ -230,6 +263,7 @@ defineExpose({
         suffix="min"
         control-variant="hidden"
         label="Duration"
+        :error="errors.includes('duration') && !duration"
       />
       <v-number-input
         class="input"
@@ -240,6 +274,7 @@ defineExpose({
         suffix="m"
         control-variant="hidden"
         label="Total distance"
+        :error="errors.includes('distance') && !distance"
       />
     </div>
 

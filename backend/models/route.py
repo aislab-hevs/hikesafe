@@ -23,10 +23,10 @@ class Route(Base):
     obstacle_height_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     longitudinal_gradient_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     width_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    lowest_elevation: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    highest_elevation: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    duration: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    height_gain: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    height_loss: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     distance: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duration: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     has_ladders: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     has_bridges: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
