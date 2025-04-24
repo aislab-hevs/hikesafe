@@ -27,10 +27,10 @@ class RouteData(BaseModel):
 
 
 class RouteFeatures(BaseModel):
-    ladders: bool
-    bridges: bool
-    stairs: bool
-    vertigo: bool
+    has_ladders: bool
+    has_bridges: bool
+    has_stairs: bool
+    is_vertigo: bool
 
 
 class RouteSchema(BaseModel):
@@ -42,12 +42,12 @@ class RouteSchema(BaseModel):
     technical_level: int
     risk_level: int
     physical_level: int
-    max_irregularity: int
-    max_instability: int
-    max_slipperiness: int
-    max_obstacle_size: int
-    max_steepness: int
-    max_width: int
+    irregular_level: int
+    instability_level: int
+    slipperiness_level: int
+    obstacle_height_level: int
+    longitudinal_gradient_level: int
+    width_level: int
     lowest_elevation: int
     highest_elevation: int
 
@@ -63,12 +63,12 @@ class RouteSchema(BaseModel):
     _technical_level_validator = field_validator('technical_level')(max_5_limiter)
     _risk_level_validator = field_validator('risk_level')(max_5_limiter)
     _physical_level_validator = field_validator('physical_level')(max_4_limiter)
-    _max_irregularity_validator = field_validator('max_irregularity')(max_4_limiter)
-    _max_instability_validator = field_validator('max_instability')(max_4_limiter)
-    _max_slipperiness_validator = field_validator('max_slipperiness')(max_4_limiter)
-    _max_obstacle_size_validator = field_validator('max_obstacle_size')(max_5_limiter)
-    _max_steepness_validator = field_validator('max_steepness')(max_5_limiter)
-    _max_width_validator = field_validator('max_width')(max_5_limiter)
+    _irregular_level_validator = field_validator('irregular_level')(max_4_limiter)
+    _instability_level_validator = field_validator('instability_level')(max_4_limiter)
+    _slipperiness_level_validator = field_validator('slipperiness_level')(max_4_limiter)
+    _obstacle_height_level_validator = field_validator('obstacle_height_level')(max_5_limiter)
+    _longitudinal_gradient_level_validator = field_validator('longitudinal_gradient_level')(max_5_limiter)
+    _width_level_validator = field_validator('width_level')(max_5_limiter)
 
     def to_db_model(self):
         route = Route()

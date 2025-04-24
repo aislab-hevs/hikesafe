@@ -11,21 +11,21 @@ const type = ref(0)
 const technicalLevel = ref(0)
 const riskLevel = ref(0)
 const physicalLevel = ref(0)
-const maxIrregularity = ref(0)
-const maxInstability = ref(0)
-const maxSlipperiness = ref(0)
-const maxObstacleSize = ref(0)
-const maxSteepness = ref(0)
-const maxWidth = ref(0)
+const irregularLevel = ref(0)
+const instabilityLevel = ref(0)
+const slipperinessLevel = ref(0)
+const obstacleHeightLevel = ref(0)
+const longitudinalGradientLevel = ref(0)
+const widthLevel = ref(0)
 const lowestElevation = ref(0)
 const highestElevation = ref(0)
 const duration = ref(0)
 const distance = ref(0)
 
-const ladders = ref(false)
-const bridges = ref(false)
-const stairs = ref(false)
-const vertigo = ref(false)
+const hasLadders = ref(false)
+const hasBridges = ref(false)
+const hasStairs = ref(false)
+const isVertigo = ref(false)
 
 const fields = {
   name,
@@ -34,20 +34,20 @@ const fields = {
   technicalLevel,
   riskLevel,
   physicalLevel,
-  maxIrregularity,
-  maxInstability,
-  maxSlipperiness,
-  maxObstacleSize,
-  maxSteepness,
-  maxWidth,
+  irregularLevel,
+  instabilityLevel,
+  slipperinessLevel,
+  obstacleHeightLevel,
+  longitudinalGradientLevel,
+  widthLevel,
   lowestElevation,
   highestElevation,
   duration,
   distance,
-  ladders,
-  bridges,
-  stairs,
-  vertigo,
+  hasLadders,
+  hasBridges,
+  hasStairs,
+  isVertigo,
 }
 
 const getData = () => ({
@@ -57,21 +57,21 @@ const getData = () => ({
   technicalLevel: technicalLevel.value,
   riskLevel: riskLevel.value,
   physicalLevel: physicalLevel.value,
-  maxIrregularity: maxIrregularity.value,
-  maxInstability: maxInstability.value,
-  maxSlipperiness: maxSlipperiness.value,
-  maxObstacleSize: maxObstacleSize.value,
-  maxSteepness: maxSteepness.value,
-  maxWidth: maxWidth.value,
+  irregularLevel: irregularLevel.value,
+  instabilityLevel: instabilityLevel.value,
+  slipperinessLevel: slipperinessLevel.value,
+  obstacleHeightLevel: obstacleHeightLevel.value,
+  longitudinalGradientLevel: longitudinalGradientLevel.value,
+  widthLevel: widthLevel.value,
   lowestElevation: lowestElevation.value,
   highestElevation: highestElevation.value,
   duration: duration.value,
   distance: distance.value,
   features: {
-    ladders: ladders.value,
-    bridges: bridges.value,
-    stairs: stairs.value,
-    vertigo: vertigo.value,
+    hasLadders: hasLadders.value,
+    hasBridges: hasBridges.value,
+    hasStairs: hasStairs.value,
+    isVertigo: isVertigo.value,
   },
 })
 
@@ -143,7 +143,7 @@ defineExpose({
     <div class="form-section">
       <v-select
         class="input"
-        v-model="maxIrregularity"
+        v-model="irregularLevel"
         :variant="variant"
         :density="density"
         label="Maximum irregularity"
@@ -151,7 +151,7 @@ defineExpose({
       />
       <v-select
         class="input"
-        v-model="maxInstability"
+        v-model="instabilityLevel"
         :variant="variant"
         :density="density"
         label="Maximum instability"
@@ -162,7 +162,7 @@ defineExpose({
     <div class="form-section">
       <v-select
         class="input"
-        v-model="maxObstacleSize"
+        v-model="slipperinessLevel"
         :variant="variant"
         :density="density"
         label="Maximum slipperiness"
@@ -170,26 +170,26 @@ defineExpose({
       />
       <v-select
         class="input"
-        v-model="maxSlipperiness"
+        v-model="obstacleHeightLevel"
         :variant="variant"
         :density="density"
-        label="Maximum obstacle size"
-        :items="RouteChoices.ObstacleSizes"
+        label="Maximum obstacle height"
+        :items="RouteChoices.ObstacleHeights"
       />
     </div>
 
     <div class="form-section">
       <v-select
         class="input"
-        v-model="maxSteepness"
+        v-model="longitudinalGradientLevel"
         :variant="variant"
         :density="density"
-        label="Maximum steepness"
-        :items="RouteChoices.SteepnessSizes"
+        label="Maximum longitudinal gradient"
+        :items="RouteChoices.LongitudinalGradientLevels"
       />
       <v-select
         class="input"
-        v-model="maxWidth"
+        v-model="widthLevel"
         :variant="variant"
         :density="density"
         label="Maximum width"
@@ -247,7 +247,7 @@ defineExpose({
       <v-row>
         <v-col cols="12" md="6" sm="6" class="column">
           <v-checkbox
-            v-model="ladders"
+            v-model="hasLadders"
             color="primary"
             :density="density"
             hide-details
@@ -256,7 +256,7 @@ defineExpose({
         </v-col>
         <v-col cols="12" md="6" sm="6" class="column">
           <v-checkbox
-            v-model="bridges"
+            v-model="hasBridges"
             color="primary"
             :density="density"
             hide-details
@@ -267,7 +267,7 @@ defineExpose({
       <v-row>
         <v-col cols="12" md="6" sm="6">
           <v-checkbox
-            v-model="stairs"
+            v-model="hasStairs"
             color="primary"
             :density="density"
             hide-details
@@ -276,7 +276,7 @@ defineExpose({
         </v-col>
         <v-col cols="12" md="6" sm="6">
           <v-checkbox
-            v-model="vertigo"
+            v-model="isVertigo"
             color="primary"
             :density="density"
             hide-details

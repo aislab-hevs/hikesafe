@@ -17,21 +17,21 @@ class Route(Base):
     technical_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     risk_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     physical_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    max_irregularity: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    max_instability: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    max_slipperiness: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    max_obstacle_size: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    max_steepness: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    max_width: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    irregular_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    instability_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    slipperiness_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    obstacle_height_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    longitudinal_gradient_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    width_level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     lowest_elevation: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     highest_elevation: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     duration: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     distance: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    ladders: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    bridges: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    stairs: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    vertigo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    has_ladders: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    has_bridges: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    has_stairs: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    is_vertigo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     points = mapped_column(Geometry(geometry_type='LINESTRING', srid=4326), nullable=False)
 
@@ -51,19 +51,19 @@ class Route(Base):
             'technical_level': self.technical_level,
             'risk_level': self.risk_level,
             'physical_level': self.physical_level,
-            'max_irregularity': self.max_irregularity,
-            'max_instability': self.max_instability,
-            'max_slipperiness': self.max_slipperiness,
-            'max_obstacle_size': self.max_obstacle_size,
-            'max_steepness': self.max_steepness,
-            'max_width': self.max_width,
+            'irregular_level': self.irregular_level,
+            'instability_level': self.instability_level,
+            'slipperiness_level': self.slipperiness_level,
+            'obstacle_height_level': self.obstacle_height_level,
+            'longitudinal_gradient_level': self.longitudinal_gradient_level,
+            'width_level': self.width_level,
             'lowest_elevation': self.lowest_elevation,
             'highest_elevation': self.highest_elevation,
             'duration': self.duration,
             'distance': self.distance,
-            'ladders': self.ladders,
-            'bridges': self.bridges,
-            'stairs': self.stairs,
-            'vertigo': self.vertigo,
+            'has_ladders': self.has_ladders,
+            'has_bridges': self.has_bridges,
+            'has_stairs': self.has_stairs,
+            'is_vertigo': self.is_vertigo,
             **points
         }

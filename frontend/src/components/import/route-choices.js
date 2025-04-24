@@ -42,7 +42,7 @@ const SlipperinessLevels = [
   { value: 4, title: 'Very slippery' },
 ]
 
-const ObstacleSizes = [
+const ObstacleHeights = [
   { value: 0, title: 'None' },
   { value: 1, title: '< 10 cm' },
   { value: 2, title: '10-20 cm' },
@@ -51,7 +51,7 @@ const ObstacleSizes = [
   { value: 5, title: 'Climbing passage' },
 ]
 
-const SteepnessSizes = [
+const LongitudinalGradientLevels = [
   { value: 0, title: 'None' },
   { value: 1, title: '< 10° or < 18%' },
   { value: 2, title: '10-20° or 18-36%' },
@@ -82,8 +82,8 @@ const RouteChoices = {
   IrregularityLevels,
   InstabilityLevels,
   SlipperinessLevels,
-  ObstacleSizes,
-  SteepnessSizes,
+  ObstacleHeights,
+  LongitudinalGradientLevels,
   WidthSizes,
   Types,
 }
