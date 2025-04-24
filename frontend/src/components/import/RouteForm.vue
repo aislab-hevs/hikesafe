@@ -27,6 +27,29 @@ const bridges = ref(false)
 const stairs = ref(false)
 const vertigo = ref(false)
 
+const fields = {
+  name,
+  description,
+  type,
+  technicalLevel,
+  riskLevel,
+  physicalLevel,
+  maxIrregularity,
+  maxInstability,
+  maxSlipperiness,
+  maxObstacleSize,
+  maxSteepness,
+  maxWidth,
+  lowestElevation,
+  highestElevation,
+  duration,
+  distance,
+  ladders,
+  bridges,
+  stairs,
+  vertigo,
+}
+
 const getData = () => ({
   name: name.value,
   description: description.value,
@@ -52,15 +75,11 @@ const getData = () => ({
   },
 })
 
-const setLowestElevation = (elevation) => (lowestElevation.value = elevation)
-const setHighestElevation = (elevation) => (highestElevation.value = elevation)
-const setDistance = (dist) => (distance.value = dist)
+const setField = (key, value) => (fields[key].value = value)
 
 defineExpose({
-  setLowestElevation,
-  setHighestElevation,
-  setDistance,
   getData,
+  setField,
 })
 </script>
 

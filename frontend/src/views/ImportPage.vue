@@ -9,6 +9,7 @@ import RouteForm from '@/components/import/RouteForm.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'
 import PodDialog from '@/components/import/PodDialog.vue'
+import applyPodFeatures from '@/lib/import/pod-feature-extractor.js'
 
 const mapRef = ref()
 const formRef = ref()
@@ -20,8 +21,9 @@ let currentPod = null
 
 const { sendMessage, sendErrorMessage } = useSnackbar()
 
-function onUpload(result) {
+function onUpload(result, file) {
   if (result.length) {
+    formRef.value.setField('name', file.name.split('.')[0])
     updateMap(result)
     initializeForm(result)
     loadPods(result)
@@ -50,6 +52,7 @@ async function loadPods(result) {
   group.clearLayers()
 
   pods = await HikeSafeService.findPods(result)
+  applyPodFeatures(pods, formRef.value.setField)
 
   pods.forEach((pod) => {
     const point = L.latLng(pod.location.lat, pod.location.lng)
@@ -98,9 +101,9 @@ function initializeForm(result) {
     distance += calculateDistance(result[i - 1], result[i])
   }
 
-  formRef.value.setLowestElevation(Math.round(minElevation))
-  formRef.value.setHighestElevation(Math.round(maxElevation))
-  formRef.value.setDistance(Math.round(distance))
+  formRef.value.setField('lowestElevation', Math.round(minElevation))
+  formRef.value.setField('highestElevation', Math.round(maxElevation))
+  formRef.value.setField('distance', Math.round(distance))
 }
 
 const ready = (map) => {
