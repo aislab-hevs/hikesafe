@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useDropZone, useFileDialog } from '@vueuse/core'
-import parseGpx from '@/lib/gpx-parser.js'
+import parseGpx from '@/lib/import/gpx-parser.js'
 
 const emit = defineEmits(['upload'])
 
@@ -24,7 +24,7 @@ function onDrop(files) {
 
 const { isOverDropZone } = useDropZone(dropZoneRef, {
   onDrop,
-  multiple: true,
+  multiple: false,
 })
 
 const { open, onChange } = useFileDialog({ multiple: false })
