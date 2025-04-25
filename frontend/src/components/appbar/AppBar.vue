@@ -1,7 +1,7 @@
 <script setup>
 import { useTheme } from 'vuetify'
 import AvatarButton from './AvatarButton.vue'
-import { useSidebarStore } from '@/stores/sidebar'
+import { useSidebarStore } from '@/stores/useSidebarStore.js'
 
 const theme = useTheme()
 const sidebarStore = useSidebarStore()
