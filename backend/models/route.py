@@ -35,13 +35,19 @@ class Route(Base):
 
     points = mapped_column(Geometry(geometry_type='LINESTRING', srid=4326), nullable=False)
 
-    def to_json(self, include_points=False):
-        points = {}
-        if include_points:
-            points['points'] = list(map(
+    def to_json(self, detailed=False):
+        details = {}
+        if detailed:
+            details['points'] = list(map(
                 lambda coord: {'lat': coord[0], 'lng': coord[1]},
                 to_shape(self.points).coords
             ))
+        else:
+            lat, lng = to_shape(self.points).coords[0]
+            details['start'] = {
+                'lat': lat,
+                'lng': lng
+            }
 
         return {
             'id': self.id,
@@ -57,13 +63,13 @@ class Route(Base):
             'obstacle_height_level': self.obstacle_height_level,
             'longitudinal_gradient_level': self.longitudinal_gradient_level,
             'width_level': self.width_level,
-            'lowest_elevation': self.lowest_elevation,
-            'highest_elevation': self.highest_elevation,
+            'height_loss': self.height_loss,
+            'height_gain': self.height_gain,
             'duration': self.duration,
             'distance': self.distance,
             'has_ladders': self.has_ladders,
             'has_bridges': self.has_bridges,
             'has_stairs': self.has_stairs,
             'is_vertigo': self.is_vertigo,
-            **points
+            **details
         }
