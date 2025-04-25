@@ -1,6 +1,6 @@
 <script setup>
 import SidebarRow from '@/components/sidebar/SidebarRow.vue'
-import { useSidebarStore } from '@/stores/sidebar'
+import { useSidebarStore } from '@/stores/useSidebarStore.js'
 
 const sidebarStore = useSidebarStore()
 

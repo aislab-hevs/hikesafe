@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, watch } from 'vue'
-import { useImageStore } from '@/stores/imageStore.js'
+import { useImageStore } from '@/stores/useImageStore.js'
 import LevelGauge from '@/components/general/LevelGauge.vue'
 import PodFeature from '@/components/general/PodFeature.vue'
 
