@@ -1,10 +1,10 @@
 <script setup>
 import GpxDropZone from '@/components/import/GpxDropZone.vue'
 import LMap from '@/components/map/LMap.vue'
-import MapLayers from '@/lib/map-layers.js'
+import MapLayers from '@/lib/map/map-layers.js'
 import { ref } from 'vue'
 import L from 'leaflet'
-import MapMarkers from '@/lib/map-markers.js'
+import MapMarkers from '@/lib/map/map-markers.js'
 import RouteForm from '@/components/import/RouteForm.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'

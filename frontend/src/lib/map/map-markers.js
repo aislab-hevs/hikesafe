@@ -22,10 +22,19 @@ const pod = (color = 0) =>
     markerColor: dangerColors[color],
   })
 
+const route = (color = 0) => {
+  return L.icon({
+    iconUrl: `markers/icon-hiker-${dangerColors[color]}.png`,
+    iconAnchor: [15, 36],
+    popupAnchor: [1, -20],
+  })
+}
+
 const MapMarkers = {
   start,
   end,
   pod,
+  rout,
 }
 
 export default MapMarkers

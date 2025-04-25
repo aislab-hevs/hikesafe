@@ -60,13 +60,13 @@ const importGpxData = async (data) => {
   return response.data
 }
 
-const getAllRoutes = async () => {
-  const response = await HikeSafeInstance.get('routes/')
+const getAllRoutes = async (detailed = false) => {
+  const response = await HikeSafeInstance.get('routes/', { params: { detailed } })
   return response.data
 }
 
-const getRoute = async (routeId) => {
-  const response = await HikeSafeInstance.get(`routes/${routeId}`)
+const getRoute = async (routeId, detailed = false) => {
+  const response = await HikeSafeInstance.get(`routes/${routeId}/`, { params: { detailed } })
   return response.data
 }
 
