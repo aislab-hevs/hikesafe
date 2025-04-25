@@ -10,6 +10,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
 import { aliases, md } from 'vuetify/iconsets/md'
+import { VIconBtn } from 'vuetify/labs/components'
 
 import App from './App.vue'
 import router from './router'
@@ -42,12 +43,19 @@ const vuetify = createVuetify({
     aliases,
     sets: { md },
   },
+  components: {
+    VIconBtn,
+  },
 })
 
-const app = createApp(App)
+export function buildApp(rootComponent, includeRouter = false) {
+  const app = createApp(rootComponent)
 
-app.use(vuetify)
-app.use(createPinia())
-app.use(router)
+  app.use(vuetify)
+  app.use(createPinia())
+  if (includeRouter) app.use(router)
 
-app.mount('#app')
+  return app
+}
+
+buildApp(App, true).mount('#app')
