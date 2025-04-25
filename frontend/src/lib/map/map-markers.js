@@ -34,7 +34,7 @@ const MapMarkers = {
   start,
   end,
   pod,
-  rout,
+  route,
 }
 
 export default MapMarkers
