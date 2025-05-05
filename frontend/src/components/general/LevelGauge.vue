@@ -5,8 +5,6 @@ defineProps({
   maxLevel: { type: Number, default: 5 },
   bottomBorder: { type: Boolean, default: true },
 })
-
-const colors = ['#72B026', '#37A8DA', '#D152B8', '#F59630', '#D13D29']
 </script>
 
 <template>
@@ -18,7 +16,7 @@ const colors = ['#72B026', '#37A8DA', '#D152B8', '#F59630', '#D13D29']
         :key="n"
         class="circle"
         :style="{
-          ...(level >= n ? { backgroundColor: colors[level - 1] } : {}),
+          ...(level >= n ? { backgroundColor: dangerColors[level - 1] } : {}),
           ...(n > maxLevel ? { visibility: 'hidden' } : {}),
         }"
       />
