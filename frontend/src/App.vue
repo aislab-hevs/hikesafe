@@ -3,7 +3,7 @@ import { RouterView } from 'vue-router'
 import SidebarComponent from '@/components/sidebar/SidebarComponent.vue'
 import AppBar from './components/appbar/AppBar.vue'
 import KeycloakService from '@/service/KeycloakService.js'
-import AlertView from '@/views/AlertView.vue'
+import AlertView from '@/pages/AlertView.vue'
 import { ref } from 'vue'
 import MessageSnackbar from '@/components/MessageSnackbar.vue'
 

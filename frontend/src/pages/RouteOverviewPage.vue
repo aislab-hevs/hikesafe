@@ -1,7 +1,7 @@
 <script setup></script>
 
 <template>
-  <div>Home</div>
+  {{ $route.params.id }}
 </template>
 
 <style scoped></style>
