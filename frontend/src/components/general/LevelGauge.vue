@@ -1,4 +1,6 @@
 <script setup>
+import { dangerColors } from '@/lib/danger-colors.js'
+
 defineProps({
   name: { type: String },
   level: { type: Number, default: 0 },

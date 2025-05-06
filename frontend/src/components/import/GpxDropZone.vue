@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useDropZone, useFileDialog } from '@vueuse/core'
 import parseGpx from '@/lib/import/gpx-parser.js'
+import { mdiUpload } from '@mdi/js'
 
 const emit = defineEmits(['upload'])
 
@@ -35,11 +36,11 @@ onChange(onDrop)
 <template>
   <div ref="dropZoneRef" :class="{ dropZone: true, dropZoneHover: isOverDropZone }" @click="open">
     <template v-if="!isOverDropZone">
-      <v-icon icon="upload" size="40" color="primary" />
+      <v-icon :icon="mdiUpload" size="40" color="primary" />
       <span>Drag and drop, or click to select a file</span>
     </template>
     <template v-else>
-      <v-icon icon="upload" size="40" />
+      <v-icon :icon="mdiUpload" size="40" />
       <span>Drop the file to process it...</span>
     </template>
   </div>

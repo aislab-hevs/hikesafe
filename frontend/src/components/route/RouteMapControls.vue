@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouteEvaluationStore } from '@/stores/useRouteEvaluationStore.js'
+import { mdiCog } from '@mdi/js'
 
 const open = ref(false)
 const store = useRouteEvaluationStore()
@@ -14,7 +15,7 @@ const items = [
 
 <template>
   <v-sheet id="settings-sheet" theme="light" style="padding: 4px" @mouseleave="open = false">
-    <v-icon v-if="!open" icon="settings" size="30" @click="open = true" />
+    <v-icon v-if="!open" :icon="mdiCog" size="30" @click="open = true" />
     <v-radio-group v-else hide-details v-model="store.evaluation" density="compact" color="primary">
       <template #label>
         <strong class="radio-header">Icon coloring</strong>

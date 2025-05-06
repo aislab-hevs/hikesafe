@@ -2,6 +2,7 @@
 import { useTheme } from 'vuetify'
 import AvatarButton from './AvatarButton.vue'
 import { useSidebarStore } from '@/stores/useSidebarStore.js'
+import { mdiWeatherNight, mdiWhiteBalanceSunny } from '@mdi/js'
 
 const theme = useTheme()
 const sidebarStore = useSidebarStore()
@@ -18,7 +19,7 @@ const toggleTheme = () => {
     <template #append>
       <v-btn
         class="icon"
-        :icon="theme.global.current.value.dark ? 'light_mode' : 'dark_mode'"
+        :icon="theme.global.current.value.dark ? mdiWhiteBalanceSunny : mdiWeatherNight"
         @click="toggleTheme"
       />
       <AvatarButton />

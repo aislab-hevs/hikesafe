@@ -1,12 +1,13 @@
 <script setup>
 import SidebarRow from '@/components/sidebar/SidebarRow.vue'
 import { useSidebarStore } from '@/stores/useSidebarStore.js'
+import { mdiHome, mdiUpload } from '@mdi/js'
 
 const sidebarStore = useSidebarStore()
 
 const content = [
-  { title: 'Home', icon: 'home', path: '/home' },
-  { title: 'Import', icon: 'upload', path: '/import' },
+  { title: 'Home', icon: mdiHome, path: '/home' },
+  { title: 'Import', icon: mdiUpload, path: '/import' },
 ]
 </script>
 

@@ -1,15 +1,16 @@
 <script setup>
 import { color, message, open } from '@/composables/useSnackbar.js'
 import { computed } from 'vue'
+import { mdiAlert, mdiAlertOctagon, mdiInformation } from '@mdi/js'
 
 const icon = computed(() => {
   switch (color.value) {
     case 'warning':
-      return 'warning'
+      return mdiAlert
     case 'error':
-      return 'report'
+      return mdiAlertOctagon
     default:
-      return 'info'
+      return mdiInformation
   }
 })
 </script>

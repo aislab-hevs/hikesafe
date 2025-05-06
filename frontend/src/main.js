@@ -1,5 +1,4 @@
 import 'vuetify/styles'
-import 'material-design-icons-iconfont/dist/material-design-icons.css'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-geosearch/dist/geosearch.css'
 import '@fortawesome/fontawesome-free/css/all.css'
@@ -9,7 +8,7 @@ import './assets/base.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
-import { aliases, md } from 'vuetify/iconsets/md'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { VIconBtn } from 'vuetify/labs/components'
 
 import App from './App.vue'
@@ -39,17 +38,17 @@ const vuetify = createVuetify({
     },
   },
   icons: {
-    defaultSet: 'md',
+    defaultSet: 'mdi',
     aliases,
-    sets: { md },
+    sets: { mdi },
   },
   components: {
     VIconBtn,
   },
 })
 
-export function buildApp(rootComponent, includeRouter = false) {
-  const app = createApp(rootComponent)
+export function buildApp(rootComponent, includeRouter = false, props = {}) {
+  const app = createApp(rootComponent, props)
 
   app.use(vuetify)
   app.use(createPinia())
