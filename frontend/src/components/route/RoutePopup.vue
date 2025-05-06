@@ -1,6 +1,6 @@
 <script setup>
 import { dangerColors } from '@/lib/danger-colors.js'
-import { mdiArrowLeftRight, mdiClock, mdiMenuDown, mdiMenuUp } from '@mdi/js'
+import { mdiArrowDownBold, mdiArrowLeftRight, mdiArrowUpBold, mdiClock } from '@mdi/js'
 
 const props = defineProps({
   route: { type: Object },
@@ -18,8 +18,8 @@ const duration = (props.route.duration / 60).toFixed(1)
 
 const indicators = [
   { key: 'distance', value: distance, icon: mdiArrowLeftRight, suffix: 'km' },
-  { key: 'gain', value: props.route.heightGain, icon: mdiMenuUp, suffix: 'm' },
-  { key: 'loss', value: props.route.heightLoss, icon: mdiMenuDown, suffix: 'm' },
+  { key: 'gain', value: props.route.heightGain, icon: mdiArrowUpBold, suffix: 'm' },
+  { key: 'loss', value: props.route.heightLoss, icon: mdiArrowDownBold, suffix: 'm' },
   { key: 'duration', value: duration, icon: mdiClock, suffix: 'h' },
 ]
 </script>
@@ -27,7 +27,7 @@ const indicators = [
 <template>
   <div @click="navigate(route.id)">
     <strong>{{ route.name }}</strong>
-    <div class="value-container" style="margin-top: 0.25rem">
+    <div class="value-container mt-1">
       <v-chip
         v-for="chip in chips"
         :key="chip.label"
@@ -39,12 +39,12 @@ const indicators = [
         >{{ chip.label }}: {{ chip.level }}</v-chip
       >
     </div>
-    <div class="value-container" style="margin-top: 0.5rem">
-      <span v-for="indicator in indicators" :key="indicator.key">
-        <v-icon :icon="indicator.icon" style="margin-right: 0.25rem" class="icon" />
+    <div class="value-container mt-2">
+      <div v-for="indicator in indicators" :key="indicator.key" class="d-flex align-center">
+        <v-icon :icon="indicator.icon" class="icon mr-1" size="20" />
         <span>{{ indicator.value }}</span>
-        <span style="margin-left: 0.25rem">{{ indicator.suffix }}</span>
-      </span>
+        <span class="ml-1">{{ indicator.suffix }}</span>
+      </div>
     </div>
   </div>
 </template>
