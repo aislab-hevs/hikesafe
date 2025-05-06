@@ -8,21 +8,23 @@ import HikeSafeService from '@/service/HikeSafeService.js'
 import LMap from '@/components/map/LMap.vue'
 import RouteMapControls from '@/components/route/RouteMapControls.vue'
 import { useRouteEvaluationStore } from '@/stores/useRouteEvaluationStore.js'
-import { routeTooltip } from '@/lib/map/tooltip-builder.js'
+import addMarkerPopup from '@/lib/map/marker-vue-popup.js'
+import RoutePopup from '@/components/route/RoutePopup.vue'
 import { useRouter } from 'vue-router'
 
 const mapRef = ref()
 const mapReady = ref(false)
 const routes = ref([])
 
+const router = useRouter()
+
 const mapSettings = buildControl(RouteMapControls)
 const evaluationStore = useRouteEvaluationStore()
-
-const router = useRouter()
 
 watchEffect(() => {
   if (!mapReady.value) return
   const group = mapRef.value.getGroup('routes')
+  const navigateToRoute = (id) => router.push(`route/${id}`)
 
   const markers = routes.value.map((route) => {
     const { lat, lng } = route.start
@@ -30,16 +32,7 @@ watchEffect(() => {
     const marker = L.marker(start, {
       icon: MapMarkers.route(route[evaluationStore.evaluation] - 1),
     })
-
-    // Add popup
-    const content = L.DomUtil.create('div', '')
-    content.innerHTML = routeTooltip(route)
-    marker.bindPopup(content, { maxWidth: 400 })
-
-    L.DomEvent.addListener(content, 'click', () => {
-      router.push(`route/${route.id}`)
-    })
-
+    addMarkerPopup(marker, RoutePopup, { route, navigate: navigateToRoute })
     return marker
   })
 
@@ -52,7 +45,10 @@ onMounted(() => HikeSafeService.getAllRoutes().then((data) => (routes.value = da
 
 onBeforeUnmount(() => {
   const map = mapRef.value.getMap()
-  if (map) map.removeControl(mapSettings)
+  if (map) {
+    map.removeControl(mapSettings)
+    mapRef.value.getGroup('routes').clearLayers()
+  }
 })
 
 function onReady(map) {
