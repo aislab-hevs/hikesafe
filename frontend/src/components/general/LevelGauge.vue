@@ -1,18 +1,20 @@
 <script setup>
 import { dangerColors } from '@/lib/danger-colors.js'
+import ValueRow from '@/components/general/ValueRow.vue'
 
 defineProps({
   name: { type: String },
   level: { type: Number, default: 0 },
   maxLevel: { type: Number, default: 5 },
+  topBorder: { type: Boolean, default: false },
   bottomBorder: { type: Boolean, default: true },
 })
 </script>
 
 <template>
-  <div class="d-flex align-center justify-space-between" :class="{ 'bottom-border': bottomBorder }">
+  <ValueRow :top-border="topBorder" :bottom-border="bottomBorder" style="height: 2.125rem">
     <span style="margin-right: 1rem">{{ name }}</span>
-    <div class="d-flex ga-3" style="padding: 0.5rem">
+    <div class="d-flex ga-3" style="padding: 0.5rem 0 0.5rem 0.5rem">
       <div
         v-for="n in 5"
         :key="n"
@@ -23,7 +25,7 @@ defineProps({
         }"
       />
     </div>
-  </div>
+  </ValueRow>
 </template>
 
 <style scoped>
@@ -34,10 +36,5 @@ defineProps({
   border-width: 1px;
   border-style: solid;
   border-color: rgb(var(--v-theme-surface-variant));
-}
-
-.bottom-border {
-  border-bottom: solid 1px;
-  border-color: rgba(var(--v-theme-surface-variant), 0.5);
 }
 </style>
