@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from configuration.database import get_db
-from models.pod import POD, PodImage
+from models.pod import POD, PodImage, PodType
 from schemas.route import RouteData
 
 pod_router = APIRouter()
@@ -43,3 +43,12 @@ async def get_pod_image(image_id: int, db: Session = Depends(get_db)):
         return f'./data/{image.name}'
     except SQLAlchemyError:
         raise HTTPException(status_code=500, detail="Something went wrong while getting the POD image.")
+
+
+@pod_router.get("/types/")
+async def get_pod_types(db: Session = Depends(get_db)):
+    try:
+        pod_types = db.query(PodType).all()
+        return [pod_type.to_json() for pod_type in pod_types]
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Something went wrong while getting the POD types.")

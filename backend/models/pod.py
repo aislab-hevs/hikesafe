@@ -13,6 +13,12 @@ class PodType(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
     name: Mapped[String] = mapped_column(String(50), nullable=False)
 
+    def to_json(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+        }
+
 
 class PodImage(Base):
     __tablename__ = 'images'
