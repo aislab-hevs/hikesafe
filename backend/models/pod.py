@@ -8,6 +8,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from configuration.database import Base
 
 
+class PodType(Base):
+    __tablename__ = 'pod_types'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
+    name: Mapped[String] = mapped_column(String(50), nullable=False)
+
+
 class PodImage(Base):
     __tablename__ = 'images'
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
@@ -26,7 +32,7 @@ class POD(Base):
     __tablename__ = 'pods'
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
 
-    name: Mapped[String] = mapped_column(String(50), nullable=False)
+    type_id: Mapped[int] = mapped_column(ForeignKey('pod_types.id'), nullable=True)
     description: Mapped[String] = mapped_column(String(250), nullable=True)
 
     date: Mapped[DateTime] = mapped_column(DateTime, default=func.now())

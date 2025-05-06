@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from configuration.database import SessionLocal
-from models.pod import POD, PodImage
+from models.pod import POD, PodImage, PodType
 
 
 def _import_images(db: Session):
@@ -23,6 +23,25 @@ def _import_images(db: Session):
     return images
 
 
+def _import_pod_types(db: Session):
+    types = [
+        PodType(id=1, name="Other"),
+        PodType(id=2, name="Path"),
+        PodType(id=3, name="Stream"),
+        PodType(id=4, name="Crest"),
+        PodType(id=5, name="Ladders"),
+        PodType(id=6, name="Stairs"),
+        PodType(id=7, name="Obstacle"),
+        PodType(id=8, name="Temporary Obstacle"),
+        PodType(id=9, name="Slope"),
+        PodType(id=10, name="Stones"),
+        PodType(id=11, name="Bridge"),
+        PodType(id=12, name="Roots"),
+    ]
+
+    db.add_all(types)
+
+
 def _import_pods(db: Session, images: dict):
     names = os.listdir('./import')
     # Remove .gitignore from list
@@ -36,7 +55,10 @@ def _import_pods(db: Session, images: dict):
             if data['modification_date']:
                 data['modification_date'] = datetime.fromisoformat(data['modification_date'])
 
-            data['name'] = str(data['name'])
+            if data['name']:
+                pod_type = int(data['name']) - 45
+                if pod_type <= 12: data['type_id'] = pod_type
+            del data['name']
 
             pod_images = []
             for image in data['img_names']:
@@ -55,6 +77,7 @@ def _import_pods(db: Session, images: dict):
 def import_data():
     db = SessionLocal()
     try:
+        _import_pod_types(db)
         images = _import_images(db)
         _import_pods(db, images)
 
