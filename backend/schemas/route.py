@@ -62,7 +62,7 @@ class RouteSchema(BaseModel):
     _type_validator = field_validator('type')(max_2_limiter)
     _technical_level_validator = field_validator('technical_level')(max_5_limiter)
     _risk_level_validator = field_validator('risk_level')(max_5_limiter)
-    _physical_level_validator = field_validator('physical_level')(max_4_limiter)
+    _physical_level_validator = field_validator('physical_level')(max_5_limiter)
     _irregular_level_validator = field_validator('irregular_level')(max_4_limiter)
     _instability_level_validator = field_validator('instability_level')(max_4_limiter)
     _slipperiness_level_validator = field_validator('slipperiness_level')(max_4_limiter)

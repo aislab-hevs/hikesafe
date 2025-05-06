@@ -23,6 +23,16 @@ async def get_pods(route_data: List[RouteData], db: Session = Depends(get_db)):
     return [pod.to_json() for pod in pods]
 
 
+@pod_router.get("/types/")
+async def get_pod_types(db: Session = Depends(get_db)):
+    try:
+        pod_types = db.query(PodType).all()
+        print(pod_types)
+        return [pod_type.to_json() for pod_type in pod_types]
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Something went wrong while getting the POD types.")
+
+
 @pod_router.get("/{pod_id}/")
 async def get_pod(pod_id: int, db: Session = Depends(get_db)):
     try:
@@ -43,12 +53,3 @@ async def get_pod_image(image_id: int, db: Session = Depends(get_db)):
         return f'./data/{image.name}'
     except SQLAlchemyError:
         raise HTTPException(status_code=500, detail="Something went wrong while getting the POD image.")
-
-
-@pod_router.get("/types/")
-async def get_pod_types(db: Session = Depends(get_db)):
-    try:
-        pod_types = db.query(PodType).all()
-        return [pod_type.to_json() for pod_type in pod_types]
-    except SQLAlchemyError:
-        raise HTTPException(status_code=500, detail="Something went wrong while getting the POD types.")
