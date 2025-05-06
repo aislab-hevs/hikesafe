@@ -4,12 +4,12 @@ import LMap from '@/components/map/LMap.vue'
 import MapLayers from '@/lib/map/map-layers.js'
 import { ref } from 'vue'
 import L from 'leaflet'
-import MapMarkers from '@/lib/map/map-markers.js'
 import RouteForm from '@/components/import/RouteForm.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'
 import PodDialog from '@/components/import/PodDialog.vue'
 import applyPodFeatures from '@/lib/import/pod-feature-extractor.js'
+import { drawLine, drawPods } from '@/lib/map/map-utils.js'
 
 const mapRef = ref()
 const formRef = ref()
@@ -58,15 +58,9 @@ async function loadPods(result) {
 
   pods = await HikeSafeService.findPods(result)
   applyPodFeatures(pods, formRef.value.setField)
-
-  pods.forEach((pod) => {
-    const point = L.latLng(pod.location.lat, pod.location.lng)
-    const level = pod?.technicalLevel
-    const marker = L.marker(point, { icon: MapMarkers.pod(level - 1) }).addTo(group)
-    marker.on('click', () => {
-      currentPod = pod
-      openDialog.value = true
-    })
+  drawPods(pods, group, (pod) => {
+    currentPod = pod
+    openDialog.value = true
   })
 }
 
@@ -75,14 +69,7 @@ function updateMap(result) {
   const map = mapRef.value.getMap()
   group.clearLayers()
 
-  const points = result.map(({ lat, lng }) => L.latLng(lat, lng))
-  const line = L.polyline(points, { color: 'red', weight: 8 }).addTo(group)
-
-  L.marker(points[0], { icon: MapMarkers.start }).addTo(group)
-  L.marker(points[points.length - 1], { icon: MapMarkers.end }).addTo(group)
-
-  const center = line.getBounds().getCenter()
-  map.flyTo(center, 14)
+  drawLine(result, map, group, true)
 }
 
 function initializeForm(result) {
