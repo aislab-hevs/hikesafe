@@ -1,10 +1,18 @@
 <script setup>
 import { useRoute } from 'vue-router'
-import { onBeforeMount, onBeforeUnmount, ref, watchEffect } from 'vue'
+import { onBeforeMount, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'
 import { useImageStore } from '@/stores/useImageStore.js'
-import { mdiAlert, mdiArrowDownBold, mdiArrowLeftRight, mdiArrowUpBold, mdiClock } from '@mdi/js'
+import {
+  mdiAlert,
+  mdiArrowDownBold,
+  mdiArrowLeftRight,
+  mdiArrowUpBold,
+  mdiChevronLeft,
+  mdiChevronRight,
+  mdiClock,
+} from '@mdi/js'
 import LevelGauge from '@/components/general/LevelGauge.vue'
 import ValueRow from '@/components/general/ValueRow.vue'
 import RouteChoices from '../components/import/route-choices.js'
@@ -25,10 +33,13 @@ const loading = ref(true)
 const route = ref()
 const mapReady = ref(false)
 const mapRef = ref()
+
+const currentImage = ref(0)
 const images = ref([])
 
 const open = ref()
 const currentPod = ref()
+let popups = {}
 
 let { id } = vueRoute.params
 let types = []
@@ -59,21 +70,19 @@ watchEffect(() => {
   if (!(mapReady.value && !loading.value)) return
   const map = mapRef.value.getMap()
   const group = mapRef.value.getGroup('pods')
-  const openDialog = (pod) => {
-    currentPod.value = pod
-    open.value = true
-  }
+  const openDialog = () => (open.value = true)
 
   group.clearLayers()
+  popups = {}
 
   drawLine(route.value.points, map, group, false)
-  const podMarkers = drawPods(route.value.pods, group)
+  const podMarkers = drawPods(route.value.pods, group, (pod) => (currentPod.value = pod))
   podMarkers.forEach((item) => {
-    addMarkerPopup(
+    popups[item.pod.id] = addMarkerPopup(
       item.marker,
       PodPopup,
-      { pod: item.pod, types, openDialog: () => openDialog(item.pod), map, marker: item.marker },
-      { maxWidth: 400, minWidth: 220 },
+      { pod: item.pod, types, openDialog, map, marker: item.marker },
+      { maxWidth: 220, minWidth: 220 },
     )
   })
 })
@@ -86,8 +95,45 @@ onBeforeUnmount(() => {
   }
 })
 
+watch(currentImage, openImagePod)
+
+function findPodIndex(id) {
+  return route.value.pods.findIndex((pod) => pod.id === id)
+}
+
+function next() {
+  let newIndex = 0
+  if (currentPod.value) {
+    const index = findPodIndex(currentPod.value.id)
+    newIndex = index === route.value.pods.length - 1 ? 0 : index + 1
+  }
+  currentPod.value = route.value.pods[newIndex]
+  openPopup()
+}
+
+function previous() {
+  let newIndex = route.value.pods.length - 1
+  if (currentPod.value) {
+    const index = findPodIndex(currentPod.value.id)
+    newIndex = index === 0 ? route.value.pods.length - 1 : index - 1
+  }
+  currentPod.value = route.value.pods[newIndex]
+  openPopup()
+}
+
+function openImagePod() {
+  const podId = images.value[currentImage.value].podId
+  const index = findPodIndex(podId)
+  currentPod.value = route.value.pods[index]
+  openPopup()
+}
+
+function openPopup() {
+  popups[currentPod.value.id].openPopup()
+}
+
 function findMostDangerousPods(pods) {
-  const ids = {}
+  const ratedPods = {}
   let count = 1
 
   pods.forEach((pod) => {
@@ -102,15 +148,18 @@ function findMostDangerousPods(pods) {
     if (count < 10) dangerScore += `0${count}`
     else dangerScore += String(count)
 
-    ids[dangerScore] = pod.images[0]
+    ratedPods[dangerScore] = pod
     count++
   })
 
   // Get the five most dangerous pods
-  const mostDangerous = Object.keys(ids).sort().reverse().slice(0, 5)
-  const selectedIds = mostDangerous.map((score) => ids[score])
+  const mostDangerous = Object.keys(ratedPods).sort().reverse().slice(0, 5)
+  const selectedPods = mostDangerous.map((score) => ratedPods[score])
 
-  const promises = selectedIds.map((id) => imageStore.getImage(id))
+  const promises = selectedPods.map(async (pod) => ({
+    src: await imageStore.getImage(pod.images[0]),
+    podId: pod.id,
+  }))
   Promise.all(promises).then((data) => images.value.push(...data))
 }
 
@@ -156,6 +205,7 @@ function onReady(map) {
   <template v-if="route">
     <div id="root">
       <h4 style="font-size: 1.5rem">{{ route.name }}</h4>
+      <!-- POD data -->
       <div class="d-flex ga-3 mt-2">
         <div style="width: 65%">
           <ValueRow style="height: 2.125rem" top-border>
@@ -185,7 +235,18 @@ function onReady(map) {
           </ValueRow>
         </div>
       </div>
-      <div class="d-flex ga-3 mt-2">
+      <!-- POD selector -->
+      <div style="width: 65%" class="d-flex ga-3 justify-center align-center mt-2">
+        <v-icon-btn :icon="mdiChevronLeft" variant="text" color="primary" @click="previous" />
+        <span style="width: 8ch; text-align: center">
+          <span class="mx-2">no.</span>
+          <span v-if="currentPod">{{ currentPod.id }}</span>
+          <span v-else>-</span>
+        </span>
+        <v-icon-btn :icon="mdiChevronRight" variant="text" color="primary" @click="next" />
+      </div>
+      <!-- POD visualization -->
+      <div class="d-flex ga-3 mt-1">
         <LMap
           :layers="[MapLayers.swissTopo]"
           :groups="['pods']"
@@ -197,8 +258,15 @@ function onReady(map) {
           v-if="images.length"
           hide-delimiter-background
           style="max-width: calc(35% - 12px); height: 600px"
+          v-model="currentImage"
         >
-          <v-carousel-item v-for="image in images" :key="image" :src="image" />
+          <v-carousel-item
+            v-for="image in images"
+            :key="image.podId"
+            :src="image.src"
+            @click="openImagePod"
+            class="carousel-item"
+          />
         </v-carousel>
         <v-skeleton-loader v-else class="flex-grow-1" />
       </div>
@@ -233,6 +301,10 @@ function onReady(map) {
 
 :deep(.leaflet-popup:hover .leaflet-popup-tip) {
   background-color: #f4f4f4;
+}
+
+.carousel-item:hover {
+  cursor: pointer;
 }
 </style>
 

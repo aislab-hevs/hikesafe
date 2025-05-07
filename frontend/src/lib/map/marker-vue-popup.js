@@ -26,4 +26,6 @@ export default function addMarkerPopup(
 
   popup.on('popupopen', mount)
   popup.on('remove', unmount)
+
+  return popup
 }
