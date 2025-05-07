@@ -25,6 +25,7 @@ const loading = ref(true)
 const route = ref()
 const mapReady = ref(false)
 const mapRef = ref()
+const images = ref([])
 
 const open = ref()
 const currentPod = ref()
@@ -43,6 +44,7 @@ onBeforeMount(async () => {
     try {
       route.value = await HikeSafeService.getRoute(id, true)
       types = await HikeSafeService.getPodTypes()
+      findMostDangerousPods(route.value.pods)
     } catch {
       snackbar.sendErrorMessage('Something went wrong.')
     } finally {
@@ -83,6 +85,34 @@ onBeforeUnmount(() => {
     group.clearLayers()
   }
 })
+
+function findMostDangerousPods(pods) {
+  const ids = {}
+  let count = 1
+
+  pods.forEach((pod) => {
+    if (!pod.images.length) return
+
+    const { technicalLevel, riskLevel } = pod
+    let dangerScore
+
+    if (technicalLevel > riskLevel) dangerScore = `${technicalLevel}${riskLevel}`
+    else dangerScore = `${riskLevel}${technicalLevel}`
+
+    if (count < 10) dangerScore += `0${count}`
+    else dangerScore += String(count)
+
+    ids[dangerScore] = pod.images[0]
+    count++
+  })
+
+  // Get the five most dangerous pods
+  const mostDangerous = Object.keys(ids).sort().reverse().slice(0, 5)
+  const selectedIds = mostDangerous.map((score) => ids[score])
+
+  const promises = selectedIds.map((id) => imageStore.getImage(id))
+  Promise.all(promises).then((data) => images.value.push(...data))
+}
 
 function levels(data) {
   return [
@@ -139,7 +169,7 @@ function onReady(map) {
             :level="level.level"
           />
         </div>
-        <div style="flex-grow: 1">
+        <div class="flex-grow-1">
           <ValueRow
             v-for="(feature, index) in features(route)"
             :key="feature.name"
@@ -163,6 +193,14 @@ function onReady(map) {
           ref="mapRef"
           @ready="onReady"
         />
+        <v-carousel
+          v-if="images.length"
+          hide-delimiter-background
+          style="max-width: calc(35% - 12px); height: 600px"
+        >
+          <v-carousel-item v-for="image in images" :key="image" :src="image" />
+        </v-carousel>
+        <v-skeleton-loader v-else class="flex-grow-1" />
       </div>
     </div>
   </template>
