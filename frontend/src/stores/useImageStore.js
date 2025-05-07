@@ -1,9 +1,8 @@
 import { defineStore } from 'pinia'
 import HikeSafeService from '@/service/HikeSafeService.js'
 
+const images = {}
 export const useImageStore = defineStore('images', () => {
-  const images = {}
-
   async function getImage(id) {
     if (!images[id]) {
       try {

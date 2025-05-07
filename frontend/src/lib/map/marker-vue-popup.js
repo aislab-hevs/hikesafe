@@ -1,13 +1,18 @@
 import L from 'leaflet'
 import { buildApp } from '@/main.js'
 
-export default function addMarkerPopup(marker, rootComponent, props = {}) {
+export default function addMarkerPopup(
+  marker,
+  rootComponent,
+  props = {},
+  options = { maxWidth: 400, minWidth: 320 },
+) {
   const app = buildApp(rootComponent, false, props)
   let isMounted = false
 
   // Add popup
   const content = L.DomUtil.create('div')
-  const popup = marker.bindPopup(content, { maxWidth: 400, minWidth: 320 })
+  const popup = marker.bindPopup(content, options)
 
   const mount = () => {
     if (isMounted) return
