@@ -7,12 +7,12 @@ export default function addMarkerPopup(
   props = {},
   options = { maxWidth: 400, minWidth: 320 },
 ) {
-  const app = buildApp(rootComponent, false, props)
-  let isMounted = false
-
   // Add popup
   const content = L.DomUtil.create('div')
   const popup = marker.bindPopup(content, options)
+
+  const app = buildApp(rootComponent, false, { ...props, popup })
+  let isMounted = false
 
   const mount = () => {
     if (isMounted) return

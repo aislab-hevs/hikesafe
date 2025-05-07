@@ -70,7 +70,7 @@ watchEffect(() => {
     addMarkerPopup(
       item.marker,
       PodPopup,
-      { pod: item.pod, types, openDialog: () => openDialog(item.pod) },
+      { pod: item.pod, types, openDialog: () => openDialog(item.pod), map, marker: item.marker },
       { maxWidth: 400, minWidth: 220 },
     )
   })

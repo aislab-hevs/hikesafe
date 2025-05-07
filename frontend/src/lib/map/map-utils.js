@@ -18,7 +18,7 @@ export function drawPods(pods, group, onClick = null) {
     const point = L.latLng(pod.location.lat, pod.location.lng)
     const level = pod?.technicalLevel
     const marker = L.marker(point, { icon: MapMarkers.pod(level - 1) }).addTo(group)
-    if (onClick) marker.on('click', () => onClick(pod))
+    if (onClick) marker.on('click', (event) => onClick(pod, event))
     return { marker, pod }
   })
 }
