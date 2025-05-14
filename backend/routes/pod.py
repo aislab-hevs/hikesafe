@@ -27,7 +27,6 @@ async def get_pods(route_data: List[RouteData], db: Session = Depends(get_db)):
 async def get_pod_types(db: Session = Depends(get_db)):
     try:
         pod_types = db.query(PodType).all()
-        print(pod_types)
         return [pod_type.to_json() for pod_type in pod_types]
     except SQLAlchemyError:
         raise HTTPException(status_code=500, detail="Something went wrong while getting the POD types.")

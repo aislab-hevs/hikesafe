@@ -34,7 +34,6 @@ async def get_route_by_id(route_id: int, detailed: bool = False, db: Session = D
             route_dict['pods'] = [pod.to_json() for pod in pods]
         
         return route_dict
-    except SQLAlchemyError as e:
-        print(e)
+    except SQLAlchemyError:
         raise HTTPException(status_code=500,
                             detail=f'Something went wrong while retrieving the route with ID {route_id}')
