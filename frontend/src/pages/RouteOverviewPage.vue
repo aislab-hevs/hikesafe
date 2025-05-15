@@ -11,6 +11,7 @@ import {
   mdiArrowUpBold,
   mdiChevronLeft,
   mdiChevronRight,
+  mdiChevronUp,
   mdiClock,
 } from '@mdi/js'
 import LevelGauge from '@/components/general/LevelGauge.vue'
@@ -23,6 +24,7 @@ import { drawLine, drawPods } from '@/lib/map/map-utils.js'
 import addMarkerPopup from '@/lib/map/marker-vue-popup.js'
 import PodPopup from '@/components/pod/PodPopup.vue'
 import PodDialog from '@/components/import/PodDialog.vue'
+import RouteParser from '@/lib/export/route-parser.js'
 
 const vueRoute = useRoute()
 const snackbar = useSnackbar()
@@ -269,6 +271,19 @@ function onReady(map) {
           />
         </v-carousel>
         <v-skeleton-loader v-else class="flex-grow-1" />
+      </div>
+      <!-- Buttons -->
+      <div class="d-flex justify-end ga-3 mt-3">
+        <v-menu>
+          <template #activator="{ props }">
+            <v-btn color="secondary" :append-icon="mdiChevronUp" v-bind="props">Download</v-btn>
+          </template>
+          <v-list>
+            <v-list-item title="Download KML" @click="RouteParser.toKml(route)" />
+            <v-list-item title="Download GPX" @click="RouteParser.toGpx(route)" />
+          </v-list>
+        </v-menu>
+        <v-btn color="primary">Save</v-btn>
       </div>
     </div>
   </template>
