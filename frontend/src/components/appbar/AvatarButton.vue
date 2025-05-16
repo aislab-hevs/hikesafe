@@ -1,11 +1,16 @@
 <script setup>
 import KeycloakService from '@/service/KeycloakService.js'
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 let items
 
 if (KeycloakService.isLoggedIn.value) {
-  items = [{ title: 'Logout', click: KeycloakService.doLogout }]
+  items = [
+    { title: 'Logout', click: KeycloakService.doLogout },
+    { title: 'Saved Routes', click: () => router.push('/saved-routes') },
+  ]
 } else {
   items = [{ title: 'Login', click: KeycloakService.doLogin }]
 }

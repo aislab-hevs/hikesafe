@@ -28,7 +28,7 @@ const vuetify = createVuetify({
   theme: {
     defaultTheme: 'dark',
     variations: {
-      colors: ['primary', 'secondary', 'surface-variant'],
+      colors: ['primary', 'secondary', 'surface', 'surface-variant'],
       lighten: 2,
       darken: 2,
     },

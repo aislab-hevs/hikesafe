@@ -1,5 +1,5 @@
 <script setup>
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { onBeforeMount, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'
@@ -29,6 +29,8 @@ import RouteParser from '@/lib/export/route-parser.js'
 const vueRoute = useRoute()
 const snackbar = useSnackbar()
 const imageStore = useImageStore()
+const router = useRouter()
+const { sendErrorMessage } = useSnackbar()
 
 const invalidId = ref(false)
 const loading = ref(true)
@@ -132,6 +134,15 @@ function openImagePod() {
 
 function openPopup() {
   popups[currentPod.value.id].openPopup()
+}
+
+async function saveRoute() {
+  try {
+    await HikeSafeService.saveRoute(route.value.id)
+    await router.push('/saved-routes')
+  } catch {
+    sendErrorMessage('There was an error while saving the route.')
+  }
 }
 
 function findMostDangerousPods(pods) {
@@ -283,7 +294,7 @@ function onReady(map) {
             <v-list-item title="Download GPX" @click="RouteParser.toGpx(route)" />
           </v-list>
         </v-menu>
-        <v-btn color="primary">Save</v-btn>
+        <v-btn color="primary" @click="saveRoute">Save</v-btn>
       </div>
     </div>
   </template>

@@ -13,12 +13,17 @@ const router = createRouter({
     {
       path: '/route/:id',
       name: 'route-overview',
-      component: () => import('../pages/RouteOverviewPage.vue'),
+      component: () => import('@/pages/RouteOverviewPage.vue'),
     },
     {
       path: '/import',
       name: 'import',
-      component: () => import('../pages/ImportPage.vue'),
+      component: () => import('@/pages/ImportPage.vue'),
+    },
+    {
+      path: '/saved-routes',
+      name: 'saved-routes',
+      component: () => import('@/pages/SavedRoutesPage.vue'),
     },
   ],
 })

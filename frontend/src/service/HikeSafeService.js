@@ -87,6 +87,21 @@ const getPodImage = async (imageId) => {
   return URL.createObjectURL(response.data)
 }
 
+const getSavedRoutes = async () => {
+  const response = await HikeSafeInstance.get('/users/save/')
+  return response.data
+}
+
+const saveRoute = async (routeId) => {
+  const response = await HikeSafeInstance.post(`users/save/${routeId}/`)
+  return response.data
+}
+
+const deleteSavedRoute = async (routeId) => {
+  const response = await HikeSafeInstance.delete(`users/save/${routeId}/`)
+  return response.data
+}
+
 const HikeSafeService = {
   importGpxData,
   getAllRoutes,
@@ -94,6 +109,9 @@ const HikeSafeService = {
   getPodTypes,
   findPods,
   getPodImage,
+  getSavedRoutes,
+  saveRoute,
+  deleteSavedRoute,
 }
 
 export default HikeSafeService
