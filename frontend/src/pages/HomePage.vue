@@ -87,7 +87,7 @@ function onReady(map) {
   flex-grow: 1;
 }
 
-:deep(.map) {
+.map {
   width: 100%;
 }
 

@@ -147,7 +147,7 @@ const ready = (map) => {
   gap: 1rem;
 }
 
-:deep(.map) {
+.map {
   width: 50%;
 }
 </style>

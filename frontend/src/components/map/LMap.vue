@@ -6,7 +6,6 @@ import { GeoAdminProvider } from '@/lib/geo-admin-provider.js'
 
 const emit = defineEmits(['ready', 'zoomend', 'dragend', 'showLocation'])
 const props = defineProps({
-  class: { type: String, default: 'default' },
   mapId: { type: String, default: 'map' },
   zoom: { type: Number, default: 10 },
   minZoom: { type: Number, default: 9 },
@@ -106,7 +105,7 @@ defineExpose({ getMap, getGroup })
 </script>
 
 <template>
-  <div :id="mapId" :class="props.class">
+  <div :id="mapId" class="default">
     <slot></slot>
   </div>
 </template>

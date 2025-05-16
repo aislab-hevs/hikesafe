@@ -312,7 +312,7 @@ function onReady(map) {
   text-align: center;
 }
 
-:deep(.map) {
+.map {
   height: 600px;
   width: 65%;
 }
