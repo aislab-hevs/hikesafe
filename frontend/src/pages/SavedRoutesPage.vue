@@ -3,12 +3,12 @@ import { computed, onBeforeMount, ref } from 'vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import { useRouter } from 'vue-router'
 import { mdiDelete, mdiMessageProcessingOutline } from '@mdi/js'
-import { useTheme } from 'vuetify'
+import useThemeName from '@/composables/useThemeName.js'
 import useSnackbar from '@/composables/useSnackbar.js'
 
 const router = useRouter()
 const savedRoutes = ref([])
-const theme = useTheme()
+const { name } = useThemeName()
 const { sendMessage, sendErrorMessage } = useSnackbar()
 
 onBeforeMount(async () => {
@@ -43,8 +43,7 @@ async function deleteRoute(id) {
 }
 
 const oddClass = computed(() => {
-  const name = theme.global.current.value.dark ? 'dark' : 'light'
-  return `odd-${name}`
+  return `odd-${name.value}`
 })
 </script>
 
@@ -64,7 +63,7 @@ const oddClass = computed(() => {
         <tr
           v-for="(route, index) in savedRoutes"
           :key="route.id"
-          :class="{ [oddClass]: !index % 2 }"
+          :class="{ [oddClass]: !(index % 2) }"
         >
           <td style="width: 0">
             <strong>{{ index }}</strong>
@@ -77,7 +76,7 @@ const oddClass = computed(() => {
             <v-tooltip text="Delete Route" location="top" open-delay="500">
               <template #activator="{ props }">
                 <v-icon-btn
-                  :class="{ [oddClass]: !index % 2 }"
+                  :class="{ [oddClass]: !(index % 2) }"
                   :icon="mdiDelete"
                   color="error"
                   variant="text"
@@ -89,7 +88,7 @@ const oddClass = computed(() => {
             <v-tooltip text="Send Feedback" location="top" open-delay="500">
               <template #activator="{ props }">
                 <v-icon-btn
-                  :class="{ [oddClass]: !index % 2 }"
+                  :class="{ [oddClass]: !(index % 2) }"
                   :icon="mdiMessageProcessingOutline"
                   color="info"
                   variant="text"
