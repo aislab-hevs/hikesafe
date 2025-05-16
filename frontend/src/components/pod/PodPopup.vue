@@ -1,6 +1,6 @@
 <script setup>
 import { dangerColors } from '@/lib/danger-colors.js'
-import { computed, onBeforeMount, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useImageStore } from '@/stores/useImageStore.js'
 
 const props = defineProps({
@@ -16,11 +16,11 @@ const componentRef = ref()
 const image = ref()
 const imageStore = useImageStore()
 
-onBeforeMount(async () => {
+onMounted(async () => {
   if (!props.pod.images.length) return
+  center()
   image.value = await imageStore.getImage(props.pod.images[0])
   props.popup.on('popupopen', center)
-  center()
 })
 
 function center() {
@@ -54,14 +54,23 @@ const type = computed(() => props.types.find((t) => t.id === props.pod.typeId)?.
       </v-chip>
     </div>
     <div
-      style="width: 220px; height: 220px; background-size: 220px; background-position: center"
+      v-if="image"
+      class="image"
+      style="background-size: 220px; background-position: center"
       :style="{ backgroundImage: `url(${image})` }"
     />
+    <v-skeleton-loader v-else class="image" theme="light" />
   </div>
 </template>
 
 <style scoped>
 strong {
   font-size: 14px;
+}
+
+.image {
+  width: 220px;
+  height: 220px;
+  border-radius: 5px;
 }
 </style>

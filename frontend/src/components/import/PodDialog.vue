@@ -32,13 +32,10 @@ const loading = computed(() => Object.keys(images).length !== props.pod.images.l
   <v-dialog v-if="pod" v-model="open" max-width="60%">
     <v-card class="card" :loading="loading" style="border-radius: 12px">
       <div class="d-flex">
-        <v-carousel
-          v-if="!loading"
-          hide-delimiter-background
-          style="max-width: 60%; margin-right: 1rem"
-        >
+        <v-carousel v-if="!loading" hide-delimiter-background class="carousel">
           <v-carousel-item v-for="id in pod.images" :key="id" :src="images[id]" />
         </v-carousel>
+        <v-skeleton-loader v-else class="carousel" />
         <div style="width: 40%">
           <h3>Pod Details</h3>
           <div class="d-flex flex-column">
@@ -65,5 +62,10 @@ const loading = computed(() => Object.keys(images).length !== props.pod.images.l
 <style scoped>
 .card {
   padding: 2rem;
+}
+
+.carousel {
+  width: 60%;
+  margin-right: 1rem;
 }
 </style>
