@@ -149,6 +149,5 @@ const ready = (map) => {
 
 :deep(.map) {
   width: 50%;
-  height: 100%;
 }
 </style>

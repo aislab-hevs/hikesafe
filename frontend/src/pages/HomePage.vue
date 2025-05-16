@@ -12,6 +12,7 @@ import addMarkerPopup from '@/lib/map/marker-vue-popup.js'
 import RoutePopup from '@/components/route/RoutePopup.vue'
 import { useRouter } from 'vue-router'
 
+const rootRef = ref()
 const mapRef = ref()
 const mapReady = ref(false)
 const routes = ref([])
@@ -65,8 +66,9 @@ function onReady(map) {
 </script>
 
 <template>
-  <div id="root">
+  <div id="root" ref="rootRef">
     <LMap
+      v-if="rootRef"
       ref="mapRef"
       :layers="[MapLayers.swissTopo]"
       :groups="['routes']"
@@ -74,6 +76,7 @@ function onReady(map) {
       search
       class="map"
       @ready="onReady"
+      :style="{ height: `${rootRef.offsetHeight}px` }"
     />
   </div>
 </template>
@@ -85,10 +88,7 @@ function onReady(map) {
 }
 
 :deep(.map) {
-  height: 100%;
-  margin-bottom: 1rem;
   width: 100%;
-  z-index: 1;
 }
 
 :deep(.leaflet-popup:hover) {
