@@ -1,105 +1,58 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
-import L from 'leaflet'
-import MapLayers from '@/lib/map/map-layers.js'
-import MapMarkers from '@/lib/map/map-markers.js'
-import buildControl from '@/lib/map/map-vue-control.js'
-import HikeSafeService from '@/service/HikeSafeService.js'
-import LMap from '@/components/map/LMap.vue'
-import RouteMapControls from '@/components/route/RouteMapControls.vue'
-import { useRouteEvaluationStore } from '@/stores/useRouteEvaluationStore.js'
-import addMarkerPopup from '@/lib/map/marker-vue-popup.js'
-import RoutePopup from '@/components/route/RoutePopup.vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeMount, ref } from 'vue'
+import { mdiFilter, mdiMap } from '@mdi/js'
+import RouteMap from '@/components/home/RouteMap.vue'
+import RouteFilter from '@/components/home/RouteFilter.vue'
+import { useRouteStore } from '@/stores/useRouteStore.js'
+import useAppbar from '@/composables/useAppbar.js'
 
-const rootRef = ref()
-const mapRef = ref()
-const mapReady = ref(false)
-const routes = ref([])
+const { appbarRef } = useAppbar()
+const routeStore = useRouteStore()
+const topbarRef = ref()
 
-const router = useRouter()
+const height = computed(() => `calc(100vh - ${appbarRef.value.height}px - 24px)`)
 
-const mapSettings = buildControl(RouteMapControls)
-const evaluationStore = useRouteEvaluationStore()
-
-watchEffect(() => {
-  if (!mapReady.value) return
-  const group = mapRef.value.getGroup('routes')
-  const navigateToRoute = (id) => router.push(`route/${id}`)
-
-  const markers = routes.value.map((route) => {
-    const { lat, lng } = route.start
-    const start = L.latLng(lat, lng)
-    const marker = L.marker(start, {
-      icon: MapMarkers.route(route[evaluationStore.evaluation] - 1),
-    })
-    addMarkerPopup(marker, RoutePopup, { route, navigate: navigateToRoute })
-    return marker
-  })
-
-  const featureGroup = L.featureGroup(markers)
-  group.clearLayers()
-  featureGroup.addTo(group)
-})
-
-onMounted(() => HikeSafeService.getAllRoutes().then((data) => (routes.value = data)))
-
-onBeforeUnmount(() => {
-  const map = mapRef.value.getMap()
-  if (map) {
-    map.removeControl(mapSettings)
-    mapRef.value.getGroup('routes').clearLayers()
-  }
-})
-
-function onReady(map) {
-  const baseMaps = {
-    OpenStreetMap: MapLayers.openStreetMap,
-    OpenTopoMap: MapLayers.openTopoMap,
-    SwissTopo: MapLayers.swissTopo,
-  }
-
-  L.control.layers(baseMaps).addTo(map)
-  map.addControl(mapSettings)
-  mapReady.value = true
-}
+onBeforeMount(() => routeStore.clearFilter())
 </script>
 
 <template>
-  <div id="root" ref="rootRef">
-    <LMap
-      v-if="rootRef"
-      ref="mapRef"
-      :layers="[MapLayers.swissTopo]"
-      :groups="['routes']"
-      :min-zoom="9"
-      search
-      class="map"
-      @ready="onReady"
-      :style="{ height: `${rootRef.offsetHeight}px` }"
-    />
+  <div class="d-flex flex-grow-1 ma-3 ga-3">
+    <RouteFilter :style="{ height }" />
+    <v-card elevation="2" class="top-bar flex-grow-1" :style="{ height }">
+      <div
+        class="d-flex justify-space-between align-center mr-3"
+        style="margin-bottom: 8px"
+        ref="topbarRef"
+      >
+        <div class="d-flex ga-3">
+          <v-btn color="#6c757d" :prepend-icon="mdiFilter" @click="routeStore.toggleFilters()"
+            >Filter</v-btn
+          >
+          <v-btn color="#6c757d" :prepend-icon="mdiMap">Map</v-btn>
+        </div>
+        <strong>Results: {{ routeStore.filteredRoutes.length }}</strong>
+      </div>
+      <RouteMap
+        v-if="topbarRef"
+        :style="{ height: `calc(100% - ${topbarRef.offsetHeight}px - 8px)`, borderRadius: '5px' }"
+        class="map"
+      />
+    </v-card>
   </div>
 </template>
 
 <style scoped>
-#root {
-  margin: 1rem;
-  flex-grow: 1;
-}
-
 .map {
   width: 100%;
 }
 
-:deep(.leaflet-popup:hover) {
-  cursor: pointer;
+.top-bar {
+  border-radius: 5px;
+  padding: 8px;
 }
 
-:deep(.leaflet-popup:hover .leaflet-popup-content-wrapper) {
-  background-color: #f4f4f4;
-}
-
-:deep(.leaflet-popup:hover .leaflet-popup-tip) {
-  background-color: #f4f4f4;
+button {
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 </style>

@@ -1,14 +1,16 @@
 <script setup>
+import { ref } from 'vue'
 import { RouterView } from 'vue-router'
+import AlertView from '@/pages/AlertView.vue'
+import MessageSnackbar from '@/components/MessageSnackbar.vue'
 import SidebarComponent from '@/components/sidebar/SidebarComponent.vue'
 import AppBar from './components/appbar/AppBar.vue'
 import KeycloakService from '@/service/KeycloakService.js'
-import AlertView from '@/pages/AlertView.vue'
-import { ref } from 'vue'
-import MessageSnackbar from '@/components/MessageSnackbar.vue'
+import useAppbar from '@/composables/useAppbar.js'
 
 const loaded = ref(false)
 const success = ref(false)
+const { appbarRef } = useAppbar()
 
 KeycloakService.initKeycloak(
   () => {
@@ -24,7 +26,7 @@ KeycloakService.initKeycloak(
     <template v-if="success">
       <AppBar />
       <SidebarComponent />
-      <v-main id="main">
+      <v-main id="main" v-if="appbarRef">
         <RouterView />
       </v-main>
       <MessageSnackbar />
