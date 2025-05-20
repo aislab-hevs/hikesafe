@@ -3,15 +3,29 @@ import RouteIndicators from '@/components/route/RouteIndicators.vue'
 import useThemeName from '@/composables/useThemeName.js'
 import { useRouter } from 'vue-router'
 import LevelIcon from '@/components/general/LevelIcon.vue'
+import RouteChoices from '@/components/import/route-choices.js'
 
 const props = defineProps({ route: { type: Object, required: true } })
 
 const { name } = useThemeName()
 const router = useRouter()
+const { physicalLevel, technicalLevel, riskLevel } = props.route
 const icons = [
-  { folder: 'physical', level: props.route.physicalLevel },
-  { folder: 'technical', level: props.route.technicalLevel },
-  { folder: 'risk', level: props.route.riskLevel },
+  {
+    folder: 'physical',
+    level: physicalLevel,
+    tooltip: `Physical Level: ${physicalLevel} - ${RouteChoices.PhysicalLevels[physicalLevel].title}`,
+  },
+  {
+    folder: 'technical',
+    level: technicalLevel,
+    tooltip: `Technical Level: ${technicalLevel} - ${RouteChoices.TechnicalLevels[technicalLevel].title}`,
+  },
+  {
+    folder: 'risk',
+    level: riskLevel,
+    tooltip: `Risk Level: ${riskLevel} - ${RouteChoices.RiskLevels[riskLevel].title}`,
+  },
 ]
 </script>
 
@@ -25,6 +39,7 @@ const icons = [
         :level="icon.level"
         :folder="icon.folder"
         style="height: 24px"
+        :tooltip="icon.tooltip"
       />
     </div>
     <div class="d-flex ga-3">
