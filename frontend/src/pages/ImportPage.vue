@@ -13,6 +13,7 @@ import { drawLine, drawPods } from '@/lib/map/map-utils.js'
 
 const mapRef = ref()
 const formRef = ref()
+const sectionRef = ref()
 const openDialog = ref(false)
 
 let uploadResult = []
@@ -112,33 +113,27 @@ const ready = (map) => {
 </script>
 
 <template>
-  <div class="import-page">
-    <div class="form-section">
+  <div class="d-flex flex-grow-1 ma-3">
+    <div class="form-section" ref="sectionRef">
       <GpxDropZone @upload="onUpload" />
       <RouteForm ref="formRef" />
       <v-btn color="success" style="margin-top: auto" @click="handleImport">Import</v-btn>
     </div>
     <LMap
+      v-if="sectionRef"
       ref="mapRef"
-      :center="[46.283013, 7.538609]"
       :layers="[MapLayers.swissTopo]"
       :groups="['route', 'pods']"
       :zoom="14"
       class="map"
       @ready="ready"
+      :style="{ height: `${sectionRef.offsetHeight}px`, borderRadius: '5px' }"
     />
   </div>
   <PodDialog v-model="openDialog" :pod="currentPod" />
 </template>
 
 <style scoped>
-.import-page {
-  display: flex;
-  flex-direction: row;
-  flex-grow: 1;
-  margin: 1rem;
-}
-
 .form-section {
   width: 50%;
   margin-right: 1rem;
