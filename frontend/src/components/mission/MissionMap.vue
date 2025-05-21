@@ -1,10 +1,14 @@
 <script setup>
-import { onWatcherCleanup, reactive, ref, watchEffect } from 'vue'
+import { onWatcherCleanup, reactive, ref, watch, watchEffect } from 'vue'
 import { mdiAdjust, mdiSync } from '@mdi/js'
 import LMap from '@/components/map/LMap.vue'
 import MapLayers from '@/lib/map/map-layers.js'
 import SwissTopoService from '@/service/SwissTopoService.js'
 import { useSegmentStore } from '@/stores/useSegmentStore.js'
+
+const props = defineProps({
+  showSelectedOnly: { type: Boolean, default: false },
+})
 
 const mapRef = ref()
 const mapReady = ref(false)
@@ -37,7 +41,6 @@ watchEffect(() => {
         )
 
         segmentStore.clearLoadingCircle(loadingGroup)
-        segmentStore.addSegments(polyLineGroup, segments.value)
       } finally {
         fetchingSegments.value = false
       }
@@ -49,6 +52,17 @@ watchEffect(() => {
 
     getData()
   }
+})
+
+watch([segments, () => props.showSelectedOnly], () => {
+  const polyLineGroup = mapRef.value.getGroup('polyline')
+  const selectedIds = segmentStore.selectedSegments.map((segment) => segment.id)
+  const segmentsToShow = props.showSelectedOnly
+    ? segments.value.filter((segment) => selectedIds.includes(segment.id))
+    : segments.value
+
+  segmentStore.clearSegments(polyLineGroup)
+  segmentStore.addSegments(polyLineGroup, segmentsToShow)
 })
 
 const handleMapReady = (map) => {

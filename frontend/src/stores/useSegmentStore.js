@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
 import L from 'leaflet'
+import LeafletUtils from '@/lib/leaflet-utils.js'
 
 const DEFAULT = '#3388ff'
 const SELECTED = 'orange'
@@ -49,10 +50,14 @@ export const useSegmentStore = defineStore('segments', () => {
           selectedSegments.splice(index, 1)
         } else {
           event.target.setStyle({ color: SELECTED })
-          selectedSegments.push(segment)
+          selectedSegments.push({ ...segment, length: LeafletUtils.getPolylineLength(line) })
         }
       })
     })
+  }
+
+  function clearSelectedSegments() {
+    selectedSegments.length = 0
   }
 
   function clearSegments(group) {
@@ -69,5 +74,13 @@ export const useSegmentStore = defineStore('segments', () => {
     group.clearLayers()
   }
 
-  return { selectedSegments, addSegments, clearSegments, addLoadingCircle, clearLoadingCircle }
+  return {
+    selectedSegments,
+    clearSelectedSegments,
+    addSegments,
+    clearSegments,
+
+    addLoadingCircle,
+    clearLoadingCircle,
+  }
 })
