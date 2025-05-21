@@ -2,19 +2,19 @@
 import { onWatcherCleanup, reactive, ref, watchEffect } from 'vue'
 import { mdiAdjust, mdiSync } from '@mdi/js'
 import LMap from '@/components/map/LMap.vue'
-import MissionUtils from '@/lib/mission-utils.js'
 import MapLayers from '@/lib/map/map-layers.js'
 import SwissTopoService from '@/service/SwissTopoService.js'
+import { useSegmentStore } from '@/stores/useSegmentStore.js'
 
-const selectedSegments = defineModel({ default: [] })
-const segments = ref([])
 const mapRef = ref()
-
 const mapReady = ref(false)
-
-const fetchingSegments = ref(false)
 const zoom = ref(10)
 const center = reactive({ lat: 46.198526, lng: 7.3824137 })
+
+const fetchingSegments = ref(false)
+const segments = ref([])
+
+const segmentStore = useSegmentStore()
 
 watchEffect(() => {
   if (zoom.value >= 12 && !fetchingSegments.value && !segments.value.length && mapReady.value) {
@@ -27,8 +27,8 @@ watchEffect(() => {
         const polyLineGroup = mapRef.value.getGroup('polyline')
         const loadingGroup = mapRef.value.getGroup('loading')
 
-        MissionUtils.clearSegments(polyLineGroup, selectedSegments)
-        MissionUtils.addLoadingCircle(loadingGroup, center)
+        segmentStore.clearSegments(polyLineGroup)
+        segmentStore.addLoadingCircle(loadingGroup, center)
 
         segments.value = await SwissTopoService.fetchAllSegments(
           center.lat,
@@ -36,8 +36,8 @@ watchEffect(() => {
           controller.signal,
         )
 
-        MissionUtils.clearLoadingCircle(loadingGroup)
-        MissionUtils.addSegments(polyLineGroup, segments, selectedSegments)
+        segmentStore.clearLoadingCircle(loadingGroup)
+        segmentStore.addSegments(polyLineGroup, segments.value)
       } finally {
         fetchingSegments.value = false
       }

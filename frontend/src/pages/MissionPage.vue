@@ -1,9 +1,6 @@
 <script setup>
 import MissionMap from '@/components/mission/MissionMap.vue'
 import MissionForm from '@/components/mission/MissionForm.vue'
-import { ref } from 'vue'
-
-const selectedSegments = ref([])
 </script>
 
 <template>
@@ -11,9 +8,9 @@ const selectedSegments = ref([])
     <h2 class="mb-1">Create New Mission</h2>
     <div class="content d-flex flex-grow-1 ga-3">
       <v-card class="pa-3 flex-grow-1" style="width: 100%">
-        <MissionMap v-model:selected-segments="selectedSegments" />
+        <MissionMap />
       </v-card>
-      <MissionForm :selected-segments="selectedSegments" />
+      <MissionForm />
     </div>
   </div>
 </template>

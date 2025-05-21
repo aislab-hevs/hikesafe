@@ -1,10 +1,9 @@
 <script setup>
 import { mdiContentSave } from '@mdi/js'
 import DatePicker from '@/components/general/DatePicker.vue'
+import { useSegmentStore } from '@/stores/useSegmentStore.js'
 
-defineProps({
-  selectedSegments: { type: Array, required: true },
-})
+const segmentStore = useSegmentStore()
 </script>
 
 <template>
@@ -19,7 +18,7 @@ defineProps({
           color="primary"
         />
       </div>
-      <div>Number of selected segments: 2</div>
+      <div>Number of selected segments: {{ segmentStore.selectedSegments.length }}</div>
       <div>Total distance of selected segments: 2.17km</div>
     </div>
     <v-divider />
