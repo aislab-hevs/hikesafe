@@ -14,7 +14,7 @@ defineProps({
       <template #activator="{ props }">
         <img
           v-bind="props"
-          :src="`/public/level-icons/${folder}/${level}.png`"
+          :src="`/level-icons/${folder}/${level}.png`"
           :alt="`${folder}-${level}`"
         />
       </template>

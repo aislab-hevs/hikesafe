@@ -25,6 +25,11 @@ const router = createRouter({
       name: 'saved-routes',
       component: () => import('@/pages/SavedRoutesPage.vue'),
     },
+    {
+      path: '/mission/new',
+      name: 'create-mission',
+      component: () => import('@/pages/MissionPage.vue'),
+    },
   ],
 })
 

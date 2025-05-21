@@ -11,6 +11,9 @@ import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { VIconBtn } from 'vuetify/labs/components'
 
+import DayJsAdapter from '@date-io/dayjs'
+import en from 'dayjs/locale/en'
+
 import App from './App.vue'
 import router from './router'
 
@@ -44,6 +47,10 @@ const vuetify = createVuetify({
   },
   components: {
     VIconBtn,
+  },
+  date: {
+    adapter: DayJsAdapter,
+    locale: { en },
   },
 })
 
