@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     KEYCLOAK_REALM: str
     KEYCLOAK_CLIENT: str
     KEYCLOAK_CLIENT_SECRET: str
+    KEYCLOAK_ADMIN_USER: str
 
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 

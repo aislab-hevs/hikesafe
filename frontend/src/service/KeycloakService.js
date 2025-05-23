@@ -1,7 +1,9 @@
 import Keycloak from 'keycloak-js'
 import { ref } from 'vue'
+import HikeSafeService from '@/service/HikeSafeService.js'
 
 const isLoggedIn = ref(false)
+const userRole = ref()
 
 const keycloak = new Keycloak({
   url: import.meta.env.VITE_AUTH_HOST,
@@ -22,7 +24,8 @@ const initKeycloak = (onSuccess, onError) => {
       checkLoginIframe: false,
       silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
     })
-    .then((authenticated) => {
+    .then(async (authenticated) => {
+      userRole.value = await HikeSafeService.getUserRole()
       isLoggedIn.value = authenticated
       onSuccess(authenticated)
     })
@@ -32,9 +35,10 @@ const initKeycloak = (onSuccess, onError) => {
 }
 
 const doLogin = () => {
-  keycloak
-    .login({ redirectUri: `${import.meta.env.VITE_BASE_URL}/home` })
-    .then(() => (isLoggedIn.value = true))
+  keycloak.login({ redirectUri: `${import.meta.env.VITE_BASE_URL}/home` }).then(async () => {
+    userRole.value = await HikeSafeService.getUserRole()
+    isLoggedIn.value = true
+  })
 }
 
 const doLogout = () => {
@@ -59,6 +63,7 @@ const getUserInfo = () => ({
 
 const KeycloakService = {
   isLoggedIn,
+  userRole,
   initKeycloak,
   doLogin,
   doLogout,

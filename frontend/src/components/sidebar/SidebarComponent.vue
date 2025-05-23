@@ -2,14 +2,25 @@
 import SidebarRow from '@/components/sidebar/SidebarRow.vue'
 import { useSidebarStore } from '@/stores/useSidebarStore.js'
 import { mdiHome, mdiMap, mdiUpload } from '@mdi/js'
+import { computed } from 'vue'
+import KeycloakService from '@/service/KeycloakService.js'
 
 const sidebarStore = useSidebarStore()
 
-const content = [
-  { title: 'Home', icon: mdiHome, path: '/home' },
-  { title: 'Create Mission', icon: mdiMap, path: '/mission/new' },
-  { title: 'Import', icon: mdiUpload, path: '/import' },
-]
+const content = computed(() => {
+  const items = [{ title: 'Home', icon: mdiHome, path: '/home' }]
+
+  if (KeycloakService.userRole.value.id === 2) {
+    items.push(
+      ...[
+        { title: 'Create Mission', icon: mdiMap, path: '/mission/new' },
+        { title: 'Import', icon: mdiUpload, path: '/import' },
+      ],
+    )
+  }
+
+  return items
+})
 </script>
 
 <template>

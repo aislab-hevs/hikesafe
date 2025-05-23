@@ -102,6 +102,11 @@ const deleteSavedRoute = async (routeId) => {
   return response.data
 }
 
+const getUserRole = async () => {
+  const response = await HikeSafeInstance.get('users/role/')
+  return response.data
+}
+
 const HikeSafeService = {
   importGpxData,
   getAllRoutes,
@@ -112,6 +117,7 @@ const HikeSafeService = {
   getSavedRoutes,
   saveRoute,
   deleteSavedRoute,
+  getUserRole,
 }
 
 export default HikeSafeService

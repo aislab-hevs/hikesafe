@@ -1,12 +1,13 @@
 from typing import Dict, Any
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, HTTPException
 from fastapi_keycloak_middleware import KeycloakConfiguration, setup_keycloak_middleware
 from sqlalchemy.orm import Session
 
 from configuration.database import get_db
 from configuration.settings import settings
-from models.users import User
+from models.user import User
+from schemas.user import RoleEnum
 
 keycloak_config = KeycloakConfiguration(
     url=settings.KEYCLOAK_HOST,
@@ -40,3 +41,11 @@ async def get_user(request: Request, db: Session = Depends(get_db)) -> User:
         db.commit()
 
     return user
+
+
+# Used in the decorator as a dependency
+def is_admin_dependency(user: User = Depends(get_user)) -> bool:
+    print(user.role_id)
+    if user.role_id == RoleEnum.Admin:
+        return True
+    raise HTTPException(status_code=403, detail="Not authorized")

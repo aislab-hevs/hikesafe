@@ -12,6 +12,20 @@ class User(Base):
     firstname: Mapped[str] = mapped_column(String(50), nullable=False)
     lastname: Mapped[str] = mapped_column(String(50), nullable=False)
     email: Mapped[str] = mapped_column(String(50), nullable=False)
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), default=1)
+    role: Mapped["Role"] = relationship(foreign_keys=[role_id])
+
+
+class Role(Base):
+    __tablename__ = "roles"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(20), nullable=False)
+
+    def to_json(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+        }
 
 
 class SavedRoute(Base):

@@ -1,12 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, Request
 from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from configuration.database import get_db
-from configuration.keycloak import get_user
+from configuration.keycloak import get_user, is_admin_dependency
 from models.route import Route
-from models.users import User, SavedRoute
+from models.user import User, Role, SavedRoute
+from schemas.user import RoleAssignment
 
 user_router = APIRouter()
 
@@ -56,3 +57,24 @@ async def delete_route(route_id: int, db: Session = Depends(get_db), user: User 
         return Response(status_code=204)
     except SQLAlchemyError:
         raise HTTPException(status_code=500, detail="There was an error while deleting route.")
+
+
+@user_router.get("/role/", status_code=200)
+async def get_user_role(request: Request, db: Session = Depends(get_db), user: User = Depends(get_user)):
+    try:
+        # update user with data from token
+        user.firstname = request.user.firstname
+        user.lastname = request.user.lastname
+        user.email = request.user.email
+
+        db.commit()
+        return user.role.to_json()
+    except SQLAlchemyError:
+        return HTTPException(status_code=500, detail="There was an error while getting user role.")
+
+
+@user_router.put("/manage/role/", status_code=200, dependencies=[Depends(is_admin_dependency)])
+async def assign_role(assignment: RoleAssignment, db: Session = Depends(get_db)):
+    user = db.query(User).filter_by(id=assignment.user_id).one_or_none()
+    user.role_id = assignment.role_id
+    db.commit()

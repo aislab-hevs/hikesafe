@@ -5,7 +5,9 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from configuration.database import SessionLocal
+from configuration.settings import settings
 from models.pod import POD, PodImage, PodType
+from models.user import User, Role
 
 
 def _import_images(db: Session):
@@ -74,12 +76,40 @@ def _import_pods(db: Session, images: dict):
             db.add(pod)
 
 
+def _import_roles(db: Session):
+    roles = [
+        Role(id=1, name="User"),
+        Role(id=2, name="Admin"),
+        Role(id=3, name="Beginner"),
+        Role(id=4, name="Advanced"),
+        Role(id=5, name="Expert"),
+    ]
+
+    db.add_all(roles)
+
+
+def _set_admin_user(db: Session):
+    user = db.query(User).filter_by(uuid=settings.KEYCLOAK_ADMIN_USER).one_or_none()
+    if not user:
+        user = User(
+            uuid=settings.KEYCLOAK_ADMIN_USER,
+            firstname="",
+            lastname="",
+            email="",
+        )
+        db.add(user)
+    else:
+        user.role_id = 2
+
+
 def import_data():
     db = SessionLocal()
     try:
         _import_pod_types(db)
         images = _import_images(db)
         _import_pods(db, images)
+        _import_roles(db)
+        _set_admin_user(db)
 
         db.commit()
     finally:
