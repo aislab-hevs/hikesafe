@@ -55,7 +55,6 @@ async def get_user(request: Request, db: Session = Depends(get_db)) -> User:
 
 # Used in the decorator as a dependency
 def is_admin_dependency(user: User = Depends(get_user)) -> bool:
-    print(user.role_id)
     if user.role_id == RoleEnum.Admin:
         return True
     raise HTTPException(status_code=403, detail="Not authorized")

@@ -14,6 +14,15 @@ class User(Base):
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), default=1)
     role: Mapped["Role"] = relationship(foreign_keys=[role_id])
 
+    def to_json(self):
+        return {
+            'id': self.id,
+            'firstname': self.firstname,
+            'lastname': self.lastname,
+            'email': self.email,
+            'role_id': self.role.id,
+        }
+
 
 class Role(Base):
     __tablename__ = "roles"
@@ -25,4 +34,3 @@ class Role(Base):
             "id": self.id,
             "name": self.name,
         }
-

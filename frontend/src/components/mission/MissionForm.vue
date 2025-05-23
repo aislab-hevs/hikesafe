@@ -1,13 +1,21 @@
 <script setup>
+import { computed, onBeforeMount, ref } from 'vue'
 import { mdiContentSave } from '@mdi/js'
+import dayjs from 'dayjs'
 import DatePicker from '@/components/general/DatePicker.vue'
+import HikeSafeService from '@/service/HikeSafeService.js'
 import { useSegmentStore } from '@/stores/useSegmentStore.js'
-import { computed } from 'vue'
 
 defineProps({
   showOnlySelected: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:showOnlySelected'])
+
+const name = ref('')
+const volunteerOptions = ref([])
+const volunteer = ref()
+const date = ref(dayjs())
+const reference = ref(false)
 
 const segmentStore = useSegmentStore()
 
@@ -16,7 +24,27 @@ const segmentLength = computed(() => {
   return (meters / 1000).toFixed(2)
 })
 
-function handleSave() {}
+const formValid = computed(() => name.value && volunteer.value && date.value)
+
+onBeforeMount(async () => {
+  const users = await HikeSafeService.getAllUsers()
+  volunteerOptions.value = users.map((user) => ({
+    title: `${user.firstname} ${user.lastname} (${user.email})`,
+    value: user.id,
+  }))
+})
+
+async function handleSave() {
+  const mission = {
+    name: name.value,
+    userId: volunteer.value,
+    due_date: date.value.format('YYYY-MM-DD'),
+    reference: reference.value,
+    segments: segmentStore.selectedSegments,
+  }
+
+  await HikeSafeService.createMission(mission)
+}
 </script>
 
 <template>
@@ -40,26 +68,43 @@ function handleSave() {}
       <div class="d-flex flex-column ga-3">
         <div class="d-flex justify-space-between align-center">
           <h2>Mission Settings</h2>
-          <v-checkbox label="Reference Mission" hide-details density="compact" color="primary" />
+          <v-checkbox
+            v-model="reference"
+            label="Reference Mission"
+            hide-details
+            density="compact"
+            color="primary"
+          />
         </div>
         <div class="d-flex ga-3 flex-column">
           <v-text-field
+            v-model="name"
             variant="outlined"
             density="comfortable"
             label="Mission Name"
             hide-details="auto"
+            name="mission-name"
+            maxlength="50"
           />
           <v-select
+            v-model="volunteer"
             variant="outlined"
             density="comfortable"
             label="Volunteer"
             hide-details="auto"
+            name="volunteer"
+            :items="volunteerOptions"
           />
         </div>
-        <DatePicker label="Due date" />
-        <v-btn color="primary" :prepend-icon="mdiContentSave" @click="handleSave"
-          >Create New Mission</v-btn
+        <DatePicker v-model="date" label="Due date" name="due-date" />
+        <v-btn
+          color="primary"
+          :prepend-icon="mdiContentSave"
+          @click="handleSave"
+          :disabled="!formValid"
         >
+          Create New Mission
+        </v-btn>
       </div>
     </template>
     <div v-else class="d-flex flex-column flex-grow-1 justify-center align-center">

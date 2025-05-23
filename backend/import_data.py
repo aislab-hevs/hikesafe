@@ -96,6 +96,7 @@ def _set_admin_user(db: Session):
             firstname="",
             lastname="",
             email="",
+            role_id=2
         )
         db.add(user)
     else:

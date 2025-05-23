@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,12 @@ from models.user import User
 from schemas.user import RoleAssignment
 
 user_router = APIRouter()
+
+
+@user_router.get("/", status_code=200, dependencies=[Depends(is_admin_dependency)])
+async def get_all_users(db: Session = Depends(get_db)):
+    users = db.query(User).all()
+    return [user.to_json() for user in users]
 
 
 @user_router.get("/role/", status_code=200)
@@ -26,6 +32,10 @@ async def get_user_role(request: Request, db: Session = Depends(get_db), user: U
 
 @user_router.put("/manage/role/", status_code=200, dependencies=[Depends(is_admin_dependency)])
 async def assign_role(assignment: RoleAssignment, db: Session = Depends(get_db)):
-    user = db.query(User).filter_by(id=assignment.user_id).one_or_none()
-    user.role_id = assignment.role_id
-    db.commit()
+    try:
+        user = db.query(User).filter_by(id=assignment.user_id).one_or_none()
+        user.role_id = assignment.role_id
+        db.commit()
+        return Response(status_code=200)
+    except SQLAlchemyError:
+        return HTTPException(status_code=500, detail="There was an error while assigning the role.")
