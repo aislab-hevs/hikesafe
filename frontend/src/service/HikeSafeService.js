@@ -76,7 +76,7 @@ const getPodTypes = async () => {
 }
 
 const findPods = async (routeData) => {
-  const response = await HikeSafeInstance.post('/pod/search/', routeData)
+  const response = await HikeSafeInstance.post('pod/search/', routeData)
   return response.data
 }
 
@@ -88,17 +88,17 @@ const getPodImage = async (imageId) => {
 }
 
 const getSavedRoutes = async () => {
-  const response = await HikeSafeInstance.get('/users/save/')
+  const response = await HikeSafeInstance.get('routes/save/')
   return response.data
 }
 
 const saveRoute = async (routeId) => {
-  const response = await HikeSafeInstance.post(`users/save/${routeId}/`)
+  const response = await HikeSafeInstance.post(`routes/save/${routeId}/`)
   return response.data
 }
 
 const deleteSavedRoute = async (routeId) => {
-  const response = await HikeSafeInstance.delete(`users/save/${routeId}/`)
+  const response = await HikeSafeInstance.delete(`routes/save/${routeId}/`)
   return response.data
 }
 

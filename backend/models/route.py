@@ -1,7 +1,7 @@
 from geoalchemy2 import Geometry
 from geoalchemy2.shape import to_shape
-from sqlalchemy import Integer, String, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Integer, String, Boolean, DateTime, func, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
 
@@ -72,4 +72,22 @@ class Route(Base):
             'has_stairs': self.has_stairs,
             'is_vertigo': self.is_vertigo,
             **details
+        }
+
+
+class SavedRoute(Base):
+    __tablename__ = "saved_routes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    date: Mapped[DateTime] = mapped_column(DateTime, default=func.now())
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    route_id: Mapped[int] = mapped_column(Integer, ForeignKey("routes.id"))
+    route: Mapped[Route] = relationship()
+
+    def to_json(self):
+        return {
+            'id': self.id,
+            'date': self.date,
+            'user_id': self.user_id,
+            'route_id': self.route_id,
+            'route': self.route.to_json()
         }

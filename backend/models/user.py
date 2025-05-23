@@ -1,8 +1,7 @@
-from sqlalchemy import Integer, String, DateTime, func, ForeignKey
+from sqlalchemy import Integer, String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
-from models.route import Route
 
 
 class User(Base):
@@ -25,23 +24,5 @@ class Role(Base):
         return {
             "id": self.id,
             "name": self.name,
-        }
-
-
-class SavedRoute(Base):
-    __tablename__ = "saved_routes"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    date: Mapped[DateTime] = mapped_column(DateTime, default=func.now())
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
-    route_id: Mapped[int] = mapped_column(Integer, ForeignKey("routes.id"))
-    route: Mapped[Route] = relationship()
-
-    def to_json(self):
-        return {
-            'id': self.id,
-            'date': self.date,
-            'user_id': self.user_id,
-            'route_id': self.route_id,
-            'route': self.route.to_json()
         }
 
