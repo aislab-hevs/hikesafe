@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 
 const isLoggedIn = ref(false)
-const userRole = ref()
+const userRole = ref({ id: 1 })
 
 const keycloak = new Keycloak({
   url: import.meta.env.VITE_AUTH_HOST,
@@ -25,7 +25,8 @@ const initKeycloak = (onSuccess, onError) => {
       silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
     })
     .then(async (authenticated) => {
-      userRole.value = await HikeSafeService.getUserRole()
+      if (authenticated) userRole.value = await HikeSafeService.getUserRole()
+      else userRole.value = { id: 1 }
       isLoggedIn.value = authenticated
       onSuccess(authenticated)
     })

@@ -2,6 +2,7 @@
 import KeycloakService from '@/service/KeycloakService.js'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { mdiAccount } from '@mdi/js'
 
 const router = useRouter()
 let items
@@ -32,7 +33,7 @@ const userInitials = computed(() => {
         v-bind="props"
         :class="isHovering ? `bg-secondary-darken-1` : 'bg-secondary'"
         :text="userInitials"
-        :icon="KeycloakService.isLoggedIn.value ? '' : 'person'"
+        :icon="KeycloakService.isLoggedIn.value ? '' : mdiAccount"
       />
     </template>
   </v-hover>

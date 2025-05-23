@@ -16,6 +16,16 @@ keycloak_config = KeycloakConfiguration(
     client_secret=settings.KEYCLOAK_CLIENT_SECRET,
 )
 
+public_endpoints = [
+    '/public/*',
+    '/pod/image/[0-9]+[/]?',
+    '/pod/search[/]?',
+    '/pod/types[/]?',
+    '/pod/[0-9]+[/]?',
+    '/routes[/]?',
+    '/routes/[0-9]+[/]?'
+]
+
 
 async def map_user(userinfo: Dict[str, Any]) -> User:
     user = User()
@@ -29,7 +39,7 @@ async def map_user(userinfo: Dict[str, Any]) -> User:
 
 
 def add_keycloak_middleware(app):
-    setup_keycloak_middleware(app, keycloak_config, user_mapper=map_user, exclude_patterns=['/public/*'])
+    setup_keycloak_middleware(app, keycloak_config, user_mapper=map_user, exclude_patterns=public_endpoints)
 
 
 async def get_user(request: Request, db: Session = Depends(get_db)) -> User:
