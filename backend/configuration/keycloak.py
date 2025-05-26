@@ -17,13 +17,13 @@ keycloak_config = KeycloakConfiguration(
 )
 
 public_endpoints = [
-    '/public/*',
-    '/pod/image/[0-9]+[/]?',
-    '/pod/search[/]?',
-    '/pod/types[/]?',
-    '/pod/[0-9]+[/]?',
-    '/routes[/]?',
-    '/routes/[0-9]+[/]?'
+    '/public/*$',
+    '/pod/image/[0-9]+[/]?$',
+    '/pod/search[/]?$',
+    '/pod/types[/]?$',
+    '/pod/[0-9]+[/]?$',
+    '/routes[/]?$',
+    '/routes/[0-9]+[/]?$'
 ]
 
 
