@@ -4,3 +4,11 @@
   -ms-user-select: none;
   user-select: none;
 }
+
+.odd-dark {
+  background-color: rgb(var(--v-theme-surface-lighten-1));
+}
+
+.odd-light {
+  background-color: rgb(var(--v-theme-surface-darken-1));
+}

@@ -109,14 +109,6 @@ const oddClass = computed(() => {
   flex-grow: 1;
 }
 
-.odd-dark {
-  background-color: rgb(var(--v-theme-surface-lighten-1));
-}
-
-.odd-light {
-  background-color: rgb(var(--v-theme-surface-darken-1));
-}
-
 .name-cell:hover {
   cursor: pointer;
   text-decoration: underline;
