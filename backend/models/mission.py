@@ -30,6 +30,7 @@ class Mission(Base):
             'user_id': self.user_id,
             'name': self.name,
             'reference': self.reference,
+            'due_date': self.due_date,
             **details
         }
 
