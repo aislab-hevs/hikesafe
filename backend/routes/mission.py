@@ -7,15 +7,15 @@ from configuration.database import get_db
 from configuration.keycloak import get_user, is_admin_dependency
 from models.mission import Mission, Segment
 from models.user import User
-from schemas.mission import MissionSchema
+from schemas.mission import MissionSchema, MissionStatus
 
 mission_router = APIRouter()
 
 
 @mission_router.get('/')
-async def get_all_missions(detailed: bool = False, db: Session = Depends(get_db)):
+async def get_all_missions(detailed: bool = False, reference: bool = False, db: Session = Depends(get_db)):
     try:
-        missions = db.query(Mission).all()
+        missions = db.query(Mission).filter_by(reference=reference).all()
         return [mission.to_json(detailed=detailed) for mission in missions]
     except SQLAlchemyError:
         return HTTPException(status_code=500, detail="Something went wrong while retrieving missions")
@@ -49,6 +49,7 @@ async def create_mission(mission: MissionSchema, db: Session = Depends(get_db), 
         reference=mission.reference,
         name=mission.name,
         segments=segments,
+        status=MissionStatus.TO_DO
     )
     db.add(new_mission)
     db.commit()

@@ -3,10 +3,11 @@ from typing import List
 
 from geoalchemy2 import Geometry
 from geoalchemy2.shape import to_shape
-from sqlalchemy import Integer, String, Boolean, ForeignKey, Date
+from sqlalchemy import Integer, String, Boolean, ForeignKey, Date, Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
+from schemas.mission import MissionStatus
 
 
 class Mission(Base):
@@ -18,6 +19,7 @@ class Mission(Base):
     reference: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     due_date: Mapped[date] = mapped_column(Date, nullable=False)
     segments: Mapped[List["Segment"]] = relationship(secondary="mission_segments")
+    status: Mapped[int] = mapped_column(Enum(MissionStatus))
 
     def to_json(self, detailed=False):
         details = {}
@@ -31,6 +33,7 @@ class Mission(Base):
             'name': self.name,
             'reference': self.reference,
             'due_date': self.due_date,
+            'status': MissionStatus(self.status).name,
             **details
         }
 
