@@ -11,6 +11,7 @@ export default defineConfig([
     files: ['**/*.{js,mjs,jsx,vue}'],
     rules: {
       'no-console': 'error',
+      'vue/valid-v-slot': ['error', { allowModifiers: true }],
     },
   },
 

@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 import DatePicker from '@/components/general/DatePicker.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import { useSegmentStore } from '@/stores/useSegmentStore.js'
+import { useRouter } from 'vue-router'
 
 defineProps({
   showOnlySelected: { type: Boolean, default: false },
@@ -18,6 +19,7 @@ const date = ref(dayjs())
 const reference = ref(false)
 
 const segmentStore = useSegmentStore()
+const router = useRouter()
 
 const segmentLength = computed(() => {
   const meters = segmentStore.selectedSegments.reduce((total, segment) => total + segment.length, 0)
@@ -44,6 +46,7 @@ async function handleSave() {
   }
 
   await HikeSafeService.createMission(mission)
+  router.push('/missions')
 }
 </script>
 

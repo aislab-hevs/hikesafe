@@ -13,7 +13,7 @@ const content = computed(() => {
   if (KeycloakService.userRole.value.id === 2) {
     items.push(
       ...[
-        { title: 'Create Mission', icon: mdiMap, path: '/mission/new' },
+        { title: 'Missions', icon: mdiMap, path: '/missions' },
         { title: 'Import', icon: mdiUpload, path: '/import' },
       ],
     )
