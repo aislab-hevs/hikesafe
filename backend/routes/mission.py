@@ -7,7 +7,8 @@ from configuration.database import get_db
 from configuration.keycloak import get_user, is_admin_dependency
 from models.mission import Mission, Segment
 from models.user import User
-from schemas.mission import MissionSchema, MissionStatus
+from schemas.mission import MissionSchema, MissionStatus, SegmentSchema
+from typing import List
 
 mission_router = APIRouter()
 
@@ -47,14 +48,7 @@ async def create_mission(mission: MissionSchema, db: Session = Depends(get_db), 
     Only admins can create new missions.
     """
     try:
-        segments = []
-        for segment in mission.segments:
-            # Check for each segment, if it was already saved in the db, otherwise save it
-            db_segment = db.query(Segment).filter_by(swisstopo_id=segment.id).one_or_none()
-            if not db_segment:
-                db_segment = Segment(swisstopo_id=segment.id, points=LineString(segment.coordinates).wkt)
-                db.add(db_segment)
-            segments.append(db_segment)
+        segments = find_segments(mission.segments, db)
 
         # All new missions start in the TO_DO state
         new_mission = Mission(
@@ -72,3 +66,39 @@ async def create_mission(mission: MissionSchema, db: Session = Depends(get_db), 
         return new_mission.to_json()
     except SQLAlchemyError:
         return HTTPException(status_code=500, detail="Something went wrong while creating the mission")
+
+
+@mission_router.post('/{mission_id:int}/', dependencies=[Depends(is_admin_dependency)])
+async def update_mission(mission_id: int, updated_mission: MissionSchema, db: Session = Depends(get_db)):
+    """
+    Update an existing mission.
+    Only admins can update missions.
+    """
+    try:
+        mission = db.query(Mission).filter_by(id=mission_id).one_or_none()
+        if not mission:
+            raise HTTPException(status_code=404, detail="Mission not found")
+
+        mission.name = updated_mission.name
+        mission.user_id = updated_mission.user_id
+        mission.due_date = updated_mission.due_date
+        mission.reference = updated_mission.reference
+        mission.segments = find_segments(updated_mission.segments, db)
+
+        db.commit()
+        return mission.to_json()
+    except SQLAlchemyError:
+        return HTTPException(status_code=500, detail="Something went wrong while updating the mission")
+
+
+def find_segments(segments: List[SegmentSchema], db: Session):
+    db_segments = []
+    for segment in segments:
+        # Check for each segment, if it was already saved in the db, otherwise save it
+        db_segment = db.query(Segment).filter_by(swisstopo_id=segment.id).one_or_none()
+        if not db_segment:
+            db_segment = Segment(swisstopo_id=segment.id, points=LineString(segment.coordinates).wkt)
+            db.add(db_segment)
+        db_segments.append(db_segment)
+
+    return db_segments

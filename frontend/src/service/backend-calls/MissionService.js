@@ -10,6 +10,11 @@ const getMissionById = async (missionId, detailed = false) => {
   return response.data
 }
 
+const updateMissionById = async (missionId, updatedMission) => {
+  const response = await HikeSafeInstance.post(`missions/${missionId}/`, updatedMission)
+  return response.data
+}
+
 const createMission = async (mission) => {
   const response = await HikeSafeInstance.put('missions/', mission)
   return response.data
@@ -18,6 +23,7 @@ const createMission = async (mission) => {
 const MissionService = {
   getAllMissions,
   getMissionById,
+  updateMissionById,
   createMission,
 }
 

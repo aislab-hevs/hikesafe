@@ -62,7 +62,9 @@ async function handleSave() {
     segments: segmentStore.selectedSegments,
   }
 
-  await HikeSafeService.createMission(mission)
+  if (props.mission) await HikeSafeService.updateMissionById(props.mission.id, mission)
+  else await HikeSafeService.createMission(mission)
+
   router.push('/missions')
 }
 </script>
