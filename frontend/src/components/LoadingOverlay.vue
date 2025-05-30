@@ -5,7 +5,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
 })
 
-const open = ref(false)
+const open = ref(props.loading)
 
 watchEffect(() => {
   open.value = props.loading

@@ -24,11 +24,12 @@ onBeforeMount(async () => {
   segmentStore.clearSelectedSegments()
   if (typeof id === 'number') {
     title.value = 'Update'
-    loading.value = true
+    const loadingTimeout = setTimeout(() => (loading.value = true), 125)
     try {
       mission.value = await HikeSafeService.getMissionById(id, true)
       segmentStore.loadSelectedSegments(mission.value)
     } finally {
+      clearTimeout(loadingTimeout)
       loading.value = false
     }
   }
