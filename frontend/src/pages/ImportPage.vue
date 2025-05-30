@@ -7,7 +7,7 @@ import L from 'leaflet'
 import RouteForm from '@/components/import/RouteForm.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import useSnackbar from '@/composables/useSnackbar.js'
-import PodDialog from '@/components/import/PodDialog.vue'
+import PodDialog from '@/components/pod/PodDialog.vue'
 import applyPodFeatures from '@/lib/import/pod-feature-extractor.js'
 import { drawLine, drawPods } from '@/lib/map/map-utils.js'
 
@@ -24,6 +24,8 @@ const { sendMessage, sendErrorMessage } = useSnackbar()
 
 function onUpload(result, file) {
   if (result.length) {
+    // When the user uploads a route, the available data gets extracted and loaded into the form.
+    // The POD data is also loaded into the form, once the PODs have been loaded.
     formRef.value.setField('name', file.name.split('.')[0])
     updateMap(result)
     initializeForm(result)
@@ -35,6 +37,7 @@ function onUpload(result, file) {
 
 async function handleImport() {
   try {
+    // Validate if all required fields were filled out.
     if (!formRef.value.validate()) {
       sendErrorMessage('All fields need to be filled out.')
       return
@@ -53,6 +56,7 @@ async function handleImport() {
   }
 }
 
+// Gets pods from the database and loads all pod data into the form
 async function loadPods(result) {
   const group = mapRef.value.getGroup('pods')
   group.clearLayers()
@@ -73,6 +77,7 @@ function updateMap(result) {
   drawLine(result, map, group, true)
 }
 
+// Load route data into the form, if available
 function initializeForm(result) {
   if (!result[0].ele) return
 

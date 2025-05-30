@@ -3,14 +3,15 @@ import SidebarRow from '@/components/sidebar/SidebarRow.vue'
 import { useSidebarStore } from '@/stores/useSidebarStore.js'
 import { mdiHome, mdiMap, mdiUpload } from '@mdi/js'
 import { computed } from 'vue'
-import KeycloakService from '@/service/KeycloakService.js'
+import KeycloakService, { Roles } from '@/service/KeycloakService.js'
 
 const sidebarStore = useSidebarStore()
 
 const content = computed(() => {
   const items = [{ title: 'Home', icon: mdiHome, path: '/home' }]
 
-  if (KeycloakService.userRole.value.id === 2) {
+  // Show more options for admins
+  if (KeycloakService.userRole.value.id === Roles.Admin) {
     items.push(
       ...[
         { title: 'Missions', icon: mdiMap, path: '/missions' },

@@ -1,3 +1,8 @@
+/**
+ * Parse a route to the GPX format.
+ * Uses the rte tag for the coordinates.
+ * @param route Route object
+ */
 function toGpx(route) {
   const latRange = [Number.MAX_SAFE_INTEGER, Number.MIN_SAFE_INTEGER]
   const lngRange = [Number.MAX_SAFE_INTEGER, Number.MIN_SAFE_INTEGER]
@@ -30,12 +35,17 @@ function toGpx(route) {
     '    </rte>\n' +
     '</gpx>'
 
+  // Download a GPX file
   const link = document.createElement('a')
   link.download = `${route.name}.gpx`
   link.href = 'data:application/gpx+xml;charset=utf-8,' + encodeURIComponent(result)
   link.click()
 }
 
+/**
+ * Parse a route to the KML format
+ * @param route
+ */
 function toKml(route) {
   const segments = route.points.map((point) => {
     const { lat, lng } = point
@@ -67,6 +77,7 @@ function toKml(route) {
     '    </Document>\n' +
     '</kml>'
 
+  // Download a KML file
   const link = document.createElement('a')
   link.download = `${route.name}.kml`
   link.href = 'data:application/xml;charset=utf-8,' + encodeURIComponent(result)

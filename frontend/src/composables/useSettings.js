@@ -25,6 +25,11 @@ function writeLocalStorage(key, value) {
   localStorage.setItem(userInfo.id, JSON.stringify(current))
 }
 
+/**
+ * Composable used to interact with the local storage
+ * @param setting Setting from the Settings object
+ * @returns {{get: (function(): *), set: set}} Get and Set functions
+ */
 export default function useSettings(setting) {
   function get() {
     return readLocalStorage(setting.key, setting.default)

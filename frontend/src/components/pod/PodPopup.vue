@@ -16,8 +16,10 @@ const componentRef = ref()
 const image = ref()
 const imageStore = useImageStore()
 
+// The Popup is mounted in a separate Vue instance
 onMounted(async () => {
   if (!props.pod.images.length) return
+  // Center the map on the popup directly, after the mount
   center()
   image.value = await imageStore.getImage(props.pod.images[0])
   props.popup.on('popupopen', center)
@@ -50,7 +52,8 @@ const type = computed(() => props.types.find((t) => t.id === props.pod.typeId)?.
         :color="dangerColors[chip.level - 1]"
         label
         class="unselectable"
-        >{{ chip.label }}: {{ chip.level }}
+      >
+        {{ chip.label }}: {{ chip.level }}
       </v-chip>
     </div>
     <div

@@ -5,6 +5,14 @@ import HikeSafeService from '@/service/HikeSafeService.js'
 const isLoggedIn = ref(false)
 const userRole = ref({ id: 1 })
 
+export const Roles = {
+  User: 1,
+  Admin: 2,
+  Beginner: 3,
+  Advanced: 4,
+  Expert: 5,
+}
+
 const keycloak = new Keycloak({
   url: import.meta.env.VITE_AUTH_HOST,
   realm: import.meta.env.VITE_KEYCLOAK_REALM,
@@ -26,7 +34,7 @@ const initKeycloak = (onSuccess, onError) => {
     })
     .then(async (authenticated) => {
       if (authenticated) userRole.value = await HikeSafeService.getUserRole()
-      else userRole.value = { id: 1 }
+      else userRole.value = { id: Roles.User }
       isLoggedIn.value = authenticated
       onSuccess(authenticated)
     })

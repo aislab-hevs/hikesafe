@@ -1,3 +1,8 @@
+/**
+ * Extracts the max value from a list of pods and applies it with the setter function
+ * @param pods List of pods
+ * @param setter Setter function, called with key, value arguments
+ */
 export default function applyPodFeatures(pods = [], setter = () => {}) {
   const features = {
     technicalLevel: 0,

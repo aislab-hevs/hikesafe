@@ -20,6 +20,7 @@ const segments = ref([])
 
 const segmentStore = useSegmentStore()
 
+// Gets the segment data from SwissTopo, once the map is ready and the user has zoomed in
 watchEffect(() => {
   if (zoom.value >= 12 && !fetchingSegments.value && !segments.value.length && mapReady.value) {
     const controller = new AbortController()
@@ -34,6 +35,7 @@ watchEffect(() => {
         segmentStore.clearSegments(polyLineGroup)
         segmentStore.addLoadingCircle(loadingGroup, center)
 
+        // Save the segments in a ref, they are added to the map in another watcher
         segments.value = await SwissTopoService.fetchAllSegments(
           center.lat,
           center.lng,
@@ -46,6 +48,7 @@ watchEffect(() => {
       }
     }
 
+    // Abort the current SwissTopo call, if the watch effect gets triggered again
     onWatcherCleanup(() => {
       controller.abort()
     })
@@ -54,6 +57,8 @@ watchEffect(() => {
   }
 })
 
+// Watcher for the segments and showSelectedOnly prop
+// This was seperated from the watchEffect, to prevent unnecessary API calls
 watch([segments, () => props.showSelectedOnly], () => {
   const polyLineGroup = mapRef.value.getGroup('polyline')
   const selectedIds = segmentStore.selectedSegments.map((segment) => segment.id)

@@ -4,12 +4,14 @@ import RouteChoices from '@/components/import/route-choices.js'
 import RangeSliderFilter from '@/components/home/RangeSliderFilter.vue'
 import { useRouteStore } from '@/stores/useRouteStore.js'
 
+// Filters are added to the route store, the filtering is done there.
 const routeStore = useRouteStore()
 
 const technicalLevel = ref([1, 5])
 const riskLevel = ref([1, 5])
 const details = ref(false)
 
+// Items for the expandable section, for fine-grained technical level filtering
 const detailItems = [
   {
     key: 'irregularLevel',
@@ -49,6 +51,7 @@ const detailItems = [
   },
 ]
 
+// Items to filter based on the route specific properties, like distance and duration
 const routeItems = [
   {
     key: 'heightGain',
@@ -76,6 +79,7 @@ const routeItems = [
   },
 ]
 
+// Boolean values to exclude routes, if they have one of the features
 const exclusionCriteria = [
   { key: 'hasLadders', title: 'Ladders', model: ref(false) },
   { key: 'hasBridges', title: 'Suspension bridges', model: ref(false) },

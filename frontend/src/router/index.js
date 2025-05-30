@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomePage from '@/pages/HomePage.vue'
 
+// Use dynamic imports for all pages except for the HomePage to improve chunking
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [

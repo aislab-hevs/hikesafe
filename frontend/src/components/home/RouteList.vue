@@ -2,6 +2,7 @@
 import { useRouteStore } from '@/stores/useRouteStore.js'
 import RouteCard from '@/components/route/RouteCard.vue'
 
+// Component uses the filtered routes from the store
 const routeStore = useRouteStore()
 </script>
 

@@ -18,14 +18,17 @@ const volunteer = ref()
 const date = ref(dayjs())
 const reference = ref(false)
 
+// Store is used, because multiple components need access to the segments.
 const segmentStore = useSegmentStore()
 const router = useRouter()
 
+// The length of each segment is already calculated, they only need to be summed up
 const segmentLength = computed(() => {
   const meters = segmentStore.selectedSegments.reduce((total, segment) => total + segment.length, 0)
   return (meters / 1000).toFixed(2)
 })
 
+// The required fields are name, volunteer and date
 const formValid = computed(() => name.value && volunteer.value && date.value)
 
 onBeforeMount(async () => {

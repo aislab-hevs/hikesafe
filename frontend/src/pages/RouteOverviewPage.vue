@@ -23,7 +23,7 @@ import L from 'leaflet'
 import { drawLine, drawPods } from '@/lib/map/map-utils.js'
 import addMarkerPopup from '@/lib/map/marker-vue-popup.js'
 import PodPopup from '@/components/pod/PodPopup.vue'
-import PodDialog from '@/components/import/PodDialog.vue'
+import PodDialog from '@/components/pod/PodDialog.vue'
 import RouteParser from '@/lib/export/route-parser.js'
 
 const vueRoute = useRoute()
@@ -48,6 +48,7 @@ let popups = {}
 let { id } = vueRoute.params
 let types = []
 
+// Load the detailed route data and the pods
 onBeforeMount(async () => {
   try {
     id = Number.parseInt(id, 10)
@@ -70,7 +71,7 @@ onBeforeMount(async () => {
   }
 })
 
-watchEffect(() => {
+const unwatch = watchEffect(() => {
   if (!(mapReady.value && !loading.value)) return
   const map = mapRef.value.getMap()
   const group = mapRef.value.getGroup('pods')
@@ -89,12 +90,16 @@ watchEffect(() => {
       { maxWidth: 220, minWidth: 220 },
     )
   })
+
+  // Stop the watcher, once the data has been loaded
+  unwatch()
 })
 
 onBeforeUnmount(() => {
   const map = mapRef.value.getMap()
   if (map) {
     const group = mapRef.value.getGroup('pods')
+    // Clear the layers on unmount, so that the marker Vue instance get unmounted.
     group.clearLayers()
   }
 })
@@ -149,6 +154,8 @@ function findMostDangerousPods(pods) {
   const ratedPods = {}
   let count = 1
 
+  // Calculate a danger score for each pod
+  // The score is a composition of the technical and risk level
   pods.forEach((pod) => {
     if (!pod.images.length) return
 
@@ -169,6 +176,7 @@ function findMostDangerousPods(pods) {
   const mostDangerous = Object.keys(ratedPods).sort().reverse().slice(0, 5)
   const selectedPods = mostDangerous.map((score) => ratedPods[score])
 
+  // Get the first image of each of the most dangerous pods
   const promises = selectedPods.map(async (pod) => ({
     src: await imageStore.getImage(pod.images[0]),
     podId: pod.id,

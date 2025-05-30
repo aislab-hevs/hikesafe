@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { RouterView } from 'vue-router'
-import AlertView from '@/pages/AlertView.vue'
+import AlertPage from '@/pages/AlertPage.vue'
 import MessageSnackbar from '@/components/MessageSnackbar.vue'
 import SidebarComponent from '@/components/sidebar/SidebarComponent.vue'
 import AppBar from './components/appbar/AppBar.vue'
@@ -31,7 +31,7 @@ KeycloakService.initKeycloak(
       </v-main>
       <MessageSnackbar />
     </template>
-    <AlertView v-if="loaded && !success" />
+    <AlertPage v-if="loaded && !success" />
   </v-app>
 </template>
 

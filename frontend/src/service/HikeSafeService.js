@@ -9,6 +9,7 @@ const importGpxData = async (data) => {
   return response.data
 }
 
+// API calls are split into different files, to improve readability.
 const HikeSafeService = {
   ...RouteService,
   ...PodService,

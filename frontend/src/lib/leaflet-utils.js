@@ -1,3 +1,8 @@
+/**
+ * Calculate the length in meters of a Leaflet Polyline
+ * @param polyline Leaflet Polyline
+ * @returns {number} Length in meters
+ */
 const getPolylineLength = (polyline) => {
   const points = polyline.getLatLngs()
   if (!points || !points.length) return 0

@@ -16,11 +16,13 @@ const date = defineModel({ default: dayjs() })
 const visibleDate = ref(date.value.format(format))
 const open = ref(false)
 
+// Once the date changes, change the string shown in the text field
 watch(date, () => {
   const formattedDate = date.value.format(format)
   if (formattedDate !== visibleDate.value) visibleDate.value = formattedDate
 })
 
+// Open the date picker on any kind of click event
 function handleClick() {
   if (!open.value) open.value = true
 }
@@ -34,7 +36,7 @@ function handleClick() {
       :label
       :name="name || label"
       :placeholder="format"
-      :hide-details="hideDetails"
+      :hideDetails
       v-model="visibleDate"
       readonly
       @click="handleClick"
@@ -44,6 +46,7 @@ function handleClick() {
           <template #activator="{ props }">
             <v-icon-btn v-bind="props" :icon="mdiCalendar" />
           </template>
+          <!-- Stop the event propagation, so that the popup does not close on a click -->
           <v-date-picker @click="(event) => event.stopPropagation()" v-model="date" />
         </v-menu>
       </template>

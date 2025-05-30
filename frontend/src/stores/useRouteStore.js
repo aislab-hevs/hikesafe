@@ -2,11 +2,13 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import HikeSafeService from '@/service/HikeSafeService.js'
 
+// Reusable filters
 const excludeFilter = (value) => !value
 const rangeFilter = (value, min, max) => min <= value && value <= max
 const formattedFilter = (value, formatter, min, max) =>
   rangeFilter(value, formatter(min), formatter(max))
 
+// Value formatters used to convert a value to a filterable value
 const heightFormatter = (level) => {
   switch (level) {
     case 1:
@@ -46,6 +48,7 @@ const levelFilters = [
 ]
 const excludeFilters = ['hasLadders', 'hasBridges', 'hasStairs', 'isVertigo']
 
+// Build all filters in a object, to access them later using a key
 const allFilters = {
   ...Object.fromEntries(
     levelFilters.map((key) => [key, (range) => (value) => rangeFilter(value[key], ...range)]),

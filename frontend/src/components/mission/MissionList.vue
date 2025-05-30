@@ -21,6 +21,7 @@ onBeforeMount(async () => {
   loading.value = false
 })
 
+// Missions can be filtered by name and/or by the validation status.
 const filteredMissions = computed(() => {
   let filtered = missions
 
@@ -37,6 +38,7 @@ const filteredMissions = computed(() => {
   return filtered
 })
 
+// Headers for the Vuetify data table
 const headers = [
   { title: 'Due Date', key: 'dueDate' },
   { title: 'Name', key: 'name' },
@@ -45,6 +47,7 @@ const headers = [
   { title: 'Creator', key: 'creatorId' },
 ]
 
+// Pagination options
 const itemsPerPageOptions = [
   { value: 10, title: '10' },
   { value: 25, title: '25' },

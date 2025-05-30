@@ -12,6 +12,7 @@ function onDrop(files) {
   if (!files || files.length === 0) return
 
   const [file] = files
+  // Only allow GPX files
   if (!file.name.toLowerCase().endsWith('.gpx')) return
 
   const reader = new FileReader()
@@ -30,6 +31,7 @@ const { isOverDropZone } = useDropZone(dropZoneRef, {
 
 const { open, onChange } = useFileDialog({ multiple: false })
 
+// Use the onDrop method for the drop and dialog upload options
 onChange(onDrop)
 </script>
 

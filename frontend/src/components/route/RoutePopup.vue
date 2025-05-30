@@ -41,8 +41,4 @@ const chips = [
   justify-content: space-between;
   gap: 0.5rem;
 }
-
-.icon {
-  font-weight: 600;
-}
 </style>

@@ -73,6 +73,7 @@ onMounted(() => {
 })
 
 const addEvents = () => {
+  // Propage leaflet events to Vue events.
   map.value.on('zoomend', (event) => {
     emit('zoomend', event.target.getZoom())
   })
@@ -112,10 +113,6 @@ defineExpose({ getMap, getGroup })
 
 <style scoped>
 :deep(.leaflet-geosearch-bar > form > input) {
-  color: black;
-}
-
-:deep(.results) {
   color: black;
 }
 
