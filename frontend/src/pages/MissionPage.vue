@@ -41,9 +41,9 @@ function backToList() {
 
 <template>
   <LoadingOverlay :loading />
-  <div class="pa-3 flex-grow-1 d-flex flex-column pt-2">
-    <div class="d-flex justify-space-between my-1">
-      <h2 class="mb-1">{{ title }} Mission</h2>
+  <div class="ma-3 flex-grow-1 d-flex flex-column">
+    <div class="d-flex justify-space-between mb-3">
+      <h2>{{ title }} Mission</h2>
       <v-btn color="secondary" @click="backToList">Back to list</v-btn>
     </div>
     <div class="content d-flex flex-grow-1 ga-3">
