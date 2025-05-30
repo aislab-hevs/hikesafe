@@ -4,6 +4,7 @@ import HikeSafeService from '@/service/HikeSafeService.js'
 import MissionStatusIcon from '@/components/mission/MissionStatusIcon.vue'
 import MISSION_STATUS from '@/lib/mission/mission-status.js'
 
+const loading = ref(true)
 const missions = reactive([])
 const users = ref({})
 
@@ -17,6 +18,7 @@ onBeforeMount(async () => {
   db_users.forEach((user) => {
     users.value[user.id] = `${user.firstname} ${user.lastname}`
   })
+  loading.value = false
 })
 
 const filteredMissions = computed(() => {
@@ -42,6 +44,13 @@ const headers = [
   { title: 'Status', key: 'status' },
   { title: 'Creator', key: 'creatorId' },
 ]
+
+const itemsPerPageOptions = [
+  { value: 10, title: '10' },
+  { value: 25, title: '25' },
+  { value: 50, title: '50' },
+  { value: -1, title: 'All' },
+]
 </script>
 
 <template>
@@ -66,7 +75,18 @@ const headers = [
     </div>
   </v-card>
   <v-card style="border-radius: 5px">
-    <v-data-table :headers :items="filteredMissions" hover>
+    <v-data-table
+      :loading
+      :headers
+      :items="filteredMissions"
+      :itemsPerPageOptions
+      :hover="!loading"
+    >
+      <template v-slot:loading>
+        <div class="d-flex" v-for="column in 10" :key="column">
+          <v-skeleton-loader v-for="row in 5" :key="row" type="text" class="flex-grow-1" />
+        </div>
+      </template>
       <template #item.status="{ value }">
         <MissionStatusIcon :status="value" />
       </template>
