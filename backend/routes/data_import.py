@@ -10,7 +10,7 @@ data_import_router = APIRouter()
 
 
 @data_import_router.put("/gpx", status_code=status.HTTP_201_CREATED)
-async def import_gpx(route: RouteSchema, response: Response, db: Session = Depends(get_db)):
+async def import_gpx(route: RouteSchema, db: Session = Depends(get_db)):
     try:
         db_route = route.to_db_model()
         db.add(db_route)

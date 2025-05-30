@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# Settings from the ENV file
 class Settings(BaseSettings):
     POSTGIS_URL: str
     POSTGIS_DATABASE: str

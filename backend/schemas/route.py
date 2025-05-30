@@ -21,7 +21,7 @@ def empty_string_validator(value: str) -> str:
     return value
 
 
-class RouteData(BaseModel):
+class Coordinates(BaseModel):
     lat: float
     lng: float
 
@@ -55,7 +55,7 @@ class RouteSchema(BaseModel):
     distance: int
 
     features: RouteFeatures
-    data: list[RouteData]
+    data: list[Coordinates]
 
     _name_validator = field_validator('name')(empty_string_validator)
 

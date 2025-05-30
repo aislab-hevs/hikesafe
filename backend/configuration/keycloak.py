@@ -16,17 +16,18 @@ keycloak_config = KeycloakConfiguration(
     client_secret=settings.KEYCLOAK_CLIENT_SECRET,
 )
 
+# List of endpoints, that can be accessed without authentication
 public_endpoints = [
+    '/docs',
+    '/openapi.json',
     '/public/*$',
-    '/pod/image/[0-9]+[/]?$',
-    '/pod/search[/]?$',
-    '/pod/types[/]?$',
-    '/pod/[0-9]+[/]?$',
+    '/pod*',
     '/routes[/]?$',
     '/routes/[0-9]+[/]?$'
 ]
 
 
+# Used to map a user from the token to the HikeSafe user format
 async def map_user(userinfo: Dict[str, Any]) -> User:
     user = User()
 
@@ -42,9 +43,11 @@ def add_keycloak_middleware(app):
     setup_keycloak_middleware(app, keycloak_config, user_mapper=map_user, exclude_patterns=public_endpoints)
 
 
+# Can be used as a dependency on endpoints to get the current user
 async def get_user(request: Request, db: Session = Depends(get_db)) -> User:
     user = db.query(User).filter(User.uuid == request.user.uuid).one_or_none()
 
+    # If the user is not found on the db, save it
     if user is None:
         user = request.user
         db.add(user)

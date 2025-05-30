@@ -21,6 +21,7 @@ class Base(DeclarativeBase):
     pass
 
 
+# Can be used as a dependency on endpoints to get a db session
 def get_db():
     db = SessionLocal()
     try:
