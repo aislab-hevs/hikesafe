@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeMount, ref } from 'vue'
+import { computed, onBeforeMount, ref, watch } from 'vue'
 import { mdiContentSave } from '@mdi/js'
 import dayjs from 'dayjs'
 import DatePicker from '@/components/general/DatePicker.vue'
@@ -7,8 +7,9 @@ import HikeSafeService from '@/service/HikeSafeService.js'
 import { useSegmentStore } from '@/stores/useSegmentStore.js'
 import { useRouter } from 'vue-router'
 
-defineProps({
+const props = defineProps({
   showOnlySelected: { type: Boolean, default: false },
+  mission: { type: Object },
 })
 const emit = defineEmits(['update:showOnlySelected'])
 
@@ -38,6 +39,19 @@ onBeforeMount(async () => {
     value: user.id,
   }))
 })
+
+// Load mission data
+const unwatch = watch(
+  () => props.mission,
+  () => {
+    if (!props.mission) return
+    name.value = props.mission.name
+    volunteer.value = props.mission.userId
+    reference.value = props.mission.reference
+    date.value = dayjs(props.mission.dueDate)
+    unwatch()
+  },
+)
 
 async function handleSave() {
   const mission = {
@@ -109,7 +123,7 @@ async function handleSave() {
           @click="handleSave"
           :disabled="!formValid"
         >
-          Create New Mission
+          {{ mission ? 'Update Mission' : 'Create New Mission' }}
         </v-btn>
       </div>
     </template>

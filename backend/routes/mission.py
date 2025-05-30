@@ -25,7 +25,7 @@ async def get_all_missions(detailed: bool = False, reference: bool = False, db: 
         return HTTPException(status_code=500, detail="Something went wrong while retrieving missions")
 
 
-@mission_router.get('/{mission_id:int}', summary='Get Mission by Id')
+@mission_router.get('/{mission_id:int}/')
 async def get_mission_by_id(mission_id: int, detailed: bool = False, db: Session = Depends(get_db)):
     """
     Get a specific mission from the database.
@@ -40,7 +40,7 @@ async def get_mission_by_id(mission_id: int, detailed: bool = False, db: Session
         return HTTPException(status_code=500, detail="Something went wrong while retrieving mission")
 
 
-@mission_router.put('/', dependencies=[Depends(is_admin_dependency)], response_model=MissionSchema)
+@mission_router.put('/', dependencies=[Depends(is_admin_dependency)])
 async def create_mission(mission: MissionSchema, db: Session = Depends(get_db), user: User = Depends(get_user)):
     """
     Create a new mission.

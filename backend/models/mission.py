@@ -47,7 +47,7 @@ class Segment(Base):
     def to_json(self):
         return {
             'id': self.swisstopo_id,
-            'coordinates:': to_shape(self.points).coords
+            'coordinates': [[lat, lng] for lat, lng in to_shape(self.points).coords]
         }
 
 

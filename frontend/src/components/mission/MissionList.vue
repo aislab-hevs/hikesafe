@@ -3,6 +3,9 @@ import { computed, onBeforeMount, reactive, ref } from 'vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
 import MissionStatusIcon from '@/components/mission/MissionStatusIcon.vue'
 import MISSION_STATUS from '@/lib/mission/mission-status.js'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const loading = ref(true)
 const missions = reactive([])
@@ -20,6 +23,11 @@ onBeforeMount(async () => {
   })
   loading.value = false
 })
+
+function openMission(_, row) {
+  const { id } = row.item
+  router.push(`/missions/${id}`)
+}
 
 // Missions can be filtered by name and/or by the validation status.
 const filteredMissions = computed(() => {
@@ -84,6 +92,7 @@ const itemsPerPageOptions = [
       :items="filteredMissions"
       :itemsPerPageOptions
       :hover="!loading"
+      @click:row="openMission"
     >
       <template v-slot:loading>
         <div class="d-flex" v-for="column in 10" :key="column">

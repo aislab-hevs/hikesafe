@@ -8,6 +8,7 @@ import { useSegmentStore } from '@/stores/useSegmentStore.js'
 
 const props = defineProps({
   showSelectedOnly: { type: Boolean, default: false },
+  mission: { type: Object },
 })
 
 const mapRef = ref()
@@ -60,6 +61,8 @@ watchEffect(() => {
 // Watcher for the segments and showSelectedOnly prop
 // This was seperated from the watchEffect, to prevent unnecessary API calls
 watch([segments, () => props.showSelectedOnly], () => {
+  if (!segments.value.length) return
+
   const polyLineGroup = mapRef.value.getGroup('polyline')
   const selectedIds = segmentStore.selectedSegments.map((segment) => segment.id)
   const segmentsToShow = props.showSelectedOnly
@@ -69,6 +72,23 @@ watch([segments, () => props.showSelectedOnly], () => {
   segmentStore.clearSegments(polyLineGroup)
   segmentStore.addSegments(polyLineGroup, segmentsToShow)
 })
+
+// Load mission data
+const unwatch = watch(
+  () => props.mission,
+  () => {
+    if (!mapReady.value) return
+    const map = mapRef.value.getMap()
+    const polyLineGroup = mapRef.value.getGroup('polyline')
+
+    const missionCenter = segmentStore.addSelectedSegments(polyLineGroup)
+    center.lat = missionCenter.lat
+    center.lng = missionCenter.lng
+    map.flyTo(missionCenter, 14, { animate: false })
+
+    unwatch()
+  },
+)
 
 const handleMapReady = (map) => {
   zoom.value = map.getZoom()
