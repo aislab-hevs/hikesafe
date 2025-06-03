@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from shapely.geometry.linestring import LineString
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -89,6 +89,25 @@ async def update_mission(mission_id: int, updated_mission: MissionSchema, db: Se
         return mission.to_json()
     except SQLAlchemyError:
         return HTTPException(status_code=500, detail="Something went wrong while updating the mission")
+
+
+@mission_router.delete('/{mission_id:int}/', dependencies=[Depends(is_admin_dependency)])
+async def delete_mission(mission_id: int, db: Session = Depends(get_db)):
+    """
+    Delete an existing mission.
+    Only admins can delete missions.
+    """
+    try:
+        mission = db.query(Mission).filter_by(id=mission_id).one_or_none()
+        if not mission:
+            raise HTTPException(status_code=404, detail="Mission not found")
+
+        db.delete(mission)
+        db.commit()
+
+        return Response(status_code=204)
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Something went wrong while deleting the mission")
 
 
 def find_segments(segments: List[SegmentSchema], db: Session):

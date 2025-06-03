@@ -20,11 +20,17 @@ const createMission = async (mission) => {
   return response.data
 }
 
+const deleteMission = async (missionId) => {
+  const response = await HikeSafeInstance.delete(`missions/${missionId}/`)
+  return response.data
+}
+
 const MissionService = {
   getAllMissions,
   getMissionById,
   updateMissionById,
   createMission,
+  deleteMission,
 }
 
 export default MissionService

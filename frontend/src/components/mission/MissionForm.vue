@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeMount, ref, watch } from 'vue'
-import { mdiContentSave } from '@mdi/js'
+import { mdiContentSave, mdiDelete } from '@mdi/js'
 import dayjs from 'dayjs'
 import DatePicker from '@/components/general/DatePicker.vue'
 import HikeSafeService from '@/service/HikeSafeService.js'
@@ -67,6 +67,11 @@ async function handleSave() {
 
   router.push('/missions')
 }
+
+async function handleDelete() {
+  await HikeSafeService.deleteMission(props.mission.id)
+  router.push('/missions')
+}
 </script>
 
 <template>
@@ -119,14 +124,26 @@ async function handleSave() {
           />
         </div>
         <DatePicker v-model="date" label="Due date" name="due-date" />
-        <v-btn
-          color="primary"
-          :prepend-icon="mdiContentSave"
-          @click="handleSave"
-          :disabled="!formValid"
-        >
-          {{ mission ? 'Update Mission' : 'Create New Mission' }}
-        </v-btn>
+        <div class="d-flex ga-3">
+          <v-btn
+            color="primary"
+            :prepend-icon="mdiContentSave"
+            @click="handleSave"
+            :disabled="!formValid"
+            class="flex-grow-1"
+          >
+            {{ mission ? 'Update Mission' : 'Create New Mission' }}
+          </v-btn>
+          <v-btn
+            v-if="mission"
+            color="error"
+            :prepend-icon="mdiDelete"
+            @click="handleDelete"
+            class="flex-grow-1"
+          >
+            Delete Mission
+          </v-btn>
+        </div>
       </div>
     </template>
     <div v-else class="d-flex flex-column flex-grow-1 justify-center align-center">
