@@ -1,3 +1,7 @@
+html {
+  overflow: hidden;
+}
+
 .unselectable {
   -webkit-user-select: none;
   -moz-user-select: none;
