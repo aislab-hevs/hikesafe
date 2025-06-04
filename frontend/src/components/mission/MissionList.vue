@@ -25,8 +25,8 @@ const nameFilter = ref('')
 const maxHeight = computed(() => {
   const footer =
     tableRef.value?.$el.getElementsByClassName('v-data-table-footer')[0].offsetHeight || '0'
-  // -48px are the margins and paddings
-  return `calc(100vh - 48px
+  // -49px are the margins and paddings
+  return `calc(100vh - 49px
     - ${footer}px
     - ${appbarRef.value.height}px
     - ${props.offsetHeight}px
