@@ -37,6 +37,7 @@ const chips = [
 ]
 
 const type = computed(() => props.types.find((t) => t.id === props.pod.typeId)?.name ?? 'Other')
+defineExpose({ center })
 </script>
 
 <template>
@@ -56,12 +57,7 @@ const type = computed(() => props.types.find((t) => t.id === props.pod.typeId)?.
         {{ chip.label }}: {{ chip.level }}
       </v-chip>
     </div>
-    <div
-      v-if="image"
-      class="image"
-      style="background-size: 220px; background-position: center"
-      :style="{ backgroundImage: `url(${image})` }"
-    />
+    <div v-if="image" class="image image-div" :style="{ backgroundImage: `url(${image})` }" />
     <v-skeleton-loader v-else class="image" theme="light" />
   </div>
 </template>
@@ -75,5 +71,11 @@ strong {
   width: 220px;
   height: 220px;
   border-radius: 5px;
+}
+
+.image-div {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 </style>

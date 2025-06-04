@@ -135,10 +135,14 @@ function openImagePod() {
   const index = findPodIndex(podId)
   currentPod.value = route.value.pods[index]
   openPopup()
+
+  // The popup centers itself when opened, but if it is already open
+  // it needs to be centered manually.
+  popups[currentPod.value.id].ref.value.center()
 }
 
 function openPopup() {
-  popups[currentPod.value.id].openPopup()
+  popups[currentPod.value.id].popup.openPopup()
 }
 
 async function saveRoute() {
@@ -321,6 +325,7 @@ function onReady(map) {
 }
 
 .map {
+  border-radius: 5px;
   height: 600px;
   width: 65%;
 }
@@ -335,6 +340,11 @@ function onReady(map) {
 
 :deep(.leaflet-popup:hover .leaflet-popup-tip) {
   background-color: #f4f4f4;
+}
+
+:deep(.leaflet-popup-content) {
+  margin-left: 20px;
+  margin-right: 20px;
 }
 
 .carousel-item:hover {

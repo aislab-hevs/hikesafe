@@ -9,7 +9,7 @@ import { buildApp } from '@/main.js'
  * @param rootComponent Component mounted to the Vue instance.
  * @param props Component props
  * @param options Leaflet popup options
- * @returns {*} Leaflet popup
+ * @returns {{popup: *, ref: {value: *}}} Leaflet popup and template ref
  */
 export default function addMarkerPopup(
   marker,
@@ -22,11 +22,12 @@ export default function addMarkerPopup(
   const popup = marker.bindPopup(content, options)
 
   const app = buildApp(rootComponent, false, { ...props, popup })
+  const ref = { value: null }
   let isMounted = false
 
   const mount = () => {
     if (isMounted) return
-    app.mount(content)
+    ref.value = app.mount(content)
     isMounted = true
   }
 
@@ -37,5 +38,5 @@ export default function addMarkerPopup(
   popup.on('popupopen', mount)
   popup.on('remove', unmount)
 
-  return popup
+  return { popup, ref }
 }

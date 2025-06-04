@@ -54,11 +54,13 @@ const vuetify = createVuetify({
   },
 })
 
+const pinia = createPinia()
+
 export function buildApp(rootComponent, includeRouter = false, props = {}) {
   const app = createApp(rootComponent, props)
 
   app.use(vuetify)
-  app.use(createPinia())
+  app.use(pinia)
   if (includeRouter) app.use(router)
 
   return app
