@@ -6,6 +6,8 @@ services:
     build:
       context: .
       dockerfile: containers/keycloak.Dockerfile
+      args:
+        REALM_IMPORT_FILE: dev-realm.json
     depends_on:
       - auth-database
     environment:

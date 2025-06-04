@@ -1,0 +1,116 @@
+version: '3.7'
+
+services:
+  keycloak:
+    container_name: hikesafe-keycloak
+    restart: always
+    build:
+      context: .
+      dockerfile: containers/keycloak.Dockerfile
+      args:
+        REALM_IMPORT_FILE: hikesafe-realm.json
+    depends_on:
+      - auth-database
+    environment:
+      # deployment
+      KC_HOSTNAME: auth.${TRAEFIK_HOST}
+      KC_HOSTNAME_STRICT: false
+      KC_PROXY: edge
+      KC_PROXY_ADDRESS_FORWARDING: true
+      # keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_PASSWORD}
+      KEYCLOAK_FRONTEND_URL: https://auth.${TRAEFIK_HOST}
+      # postgres
+      KC_DB: postgres
+      KC_DB_URL_HOST: auth-database
+      KC_DB_URL_DATABASE: ${POSTGRES_DATABASE}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+    volumes:
+      - hikesafe-keycloak-data:/opt/keycloak/data/
+    command:
+      - start-dev
+    networks:
+      - hikesafe-prod
+      - hikesafe-backend
+    labels:
+      - traefik.http.routers.hikesafe-keycloak.rule=Host(`auth.${TRAEFIK_HOST}`)
+      - traefik.docker.network=hikesafe-prod
+      - traefik.enable=true
+
+  auth-database:
+    image: postgres:17.4
+    container_name: hikesafe-keycloak-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+    volumes:
+      - hikesafe-auth-db-data:/var/lib/postgresql/data
+    networks:
+      - hikesafe-backend
+    ports:
+      - '5432:5432'
+
+  app-database:
+    container_name: hikesafe-database
+    restart: always
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${POSTGIS_DATABASE}
+      POSTGRES_PASSWORD: ${POSTGIS_PASSWORD}
+      POSTGRES_USER: ${POSTGIS_USER}
+    volumes:
+      - hikesafe-app-db-data:/var/lib/postgresql/data
+    networks:
+      - hikesafe-backend
+    ports:
+      - '5000:5432'
+
+  frontend:
+    container_name: hikesafe-frontend
+    restart: always
+    build:
+      context: .
+      dockerfile: containers/frontend.Dockerfile
+    env_file:
+      - .env
+    networks:
+      - hikesafe-prod
+      - hikesafe-backend
+    labels:
+      - traefik.http.routers.hikesafe-frontend.rule=Host(`${TRAEFIK_HOST}`)
+      - traefik.frontend.rule=Host:${TRAEFIK_HOST}
+      - traefik.docker.network=hikesafe-prod
+      - traefik.enable=true
+
+  backend:
+    container_name: hikesafe-backend
+    restart: always
+    build:
+      context: .
+      dockerfile: containers/backend.Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./backend/data/:/app/data
+      - ./backend/import/:/app/import
+    networks:
+      - hikesafe-backend
+    labels:
+      - traefik.http.routers.hikesafe-backend.rule=Host(`api.${TRAEFIK_HOST}`)
+      - traefik.docker.network=hikesafe-backend
+      - traefik.enable=true
+
+volumes:
+  hikesafe-keycloak-data:
+  hikesafe-auth-db-data:
+  hikesafe-app-db-data:
+
+networks:
+  hikesafe-prod:
+    external: true
+  hikesafe-backend:
+    external: false
