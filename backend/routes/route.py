@@ -6,9 +6,7 @@ from sqlalchemy.orm import Session
 
 from configuration.database import get_db
 from configuration.keycloak import get_user
-from models.pod import POD
-from models.route import Route, SavedRoute
-from models.user import User
+from models import POD, Route, SavedRoute, User
 
 route_router = APIRouter()
 

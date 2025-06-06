@@ -1,17 +1,20 @@
+from datetime import datetime
 from typing import List
 
 from geoalchemy2 import Geometry
 from geoalchemy2.shape import to_shape
-from sqlalchemy import Integer, String, Boolean, DateTime, func, ForeignKey, Table, Column
+from sqlalchemy import Integer, String, Boolean, DateTime, func, ForeignKey, Table, Column, Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
+from models.language import Language
+from schemas.pod import PodStatus
 
 
 class PodType(Base):
     __tablename__ = 'pod_types'
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
-    name: Mapped[String] = mapped_column(String(50), nullable=False)
+    name: Mapped[str] = mapped_column(String(50), nullable=False)
 
     def to_json(self):
         return {
@@ -23,7 +26,7 @@ class PodType(Base):
 class PodImage(Base):
     __tablename__ = 'images'
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
-    name: Mapped[String] = mapped_column(String(14), nullable=False)
+    name: Mapped[str] = mapped_column(String(40), nullable=False)
 
 
 PodImageAssociativeTable = Table(
@@ -41,11 +44,11 @@ class POD(Base):
     type_id: Mapped[int] = mapped_column(ForeignKey('pod_types.id'), nullable=True)
     description: Mapped[String] = mapped_column(String(250), nullable=True)
 
-    date: Mapped[DateTime] = mapped_column(DateTime, default=func.now())
-    modification_date: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
+    date: Mapped[datetime] = mapped_column(DateTime, default=func.now())
+    modification_date: Mapped[datetime] = mapped_column(DateTime, nullable=True)
 
-    # TODO: Add Owner field
-    # TODO: Add Mission field
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
+    mission_id: Mapped[int] = mapped_column(Integer, ForeignKey("missions.id"), nullable=True)
 
     technical_level: Mapped[Integer] = mapped_column(Integer, default=0)
     risk_level: Mapped[Integer] = mapped_column(Integer, default=0)
@@ -79,11 +82,11 @@ class POD(Base):
     has_stream: Mapped[Boolean] = mapped_column(Boolean, default=False)
 
     location = mapped_column(Geometry(geometry_type='POINT', srid=4326), nullable=False)
-    images: Mapped[List["PodImage"]] = relationship(secondary=PodImageAssociativeTable)
+    images: Mapped[List["PodImage"]] = relationship(secondary=PodImageAssociativeTable, cascade="save-update")
 
-    language: Mapped[String] = mapped_column(String(10), nullable=False)
+    language: Mapped[Language] = mapped_column(Enum(Language), nullable=False)
     is_deleted: Mapped[Boolean] = mapped_column(Boolean, default=False)
-    status: Mapped[String] = mapped_column(String(1), nullable=False)
+    status: Mapped[PodStatus] = mapped_column(Enum(PodStatus), nullable=False)
 
     def to_json(self):
         fields = self.__table__.columns.keys()

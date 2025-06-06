@@ -1,6 +1,6 @@
 from pydantic import BaseModel, field_validator
 
-from models.route import Route
+from models import Route
 
 
 def build_int_limiter(max_value):

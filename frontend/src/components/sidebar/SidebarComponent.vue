@@ -35,11 +35,6 @@ const content = computed(() => {
 </template>
 
 <style scoped>
-h3 {
-  margin-top: 8px;
-  margin-bottom: 8px;
-}
-
 #drawer {
   z-index: 999;
 }

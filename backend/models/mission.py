@@ -7,6 +7,7 @@ from sqlalchemy import Integer, String, Boolean, ForeignKey, Date, Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
+from models.pod import POD
 from schemas.mission import MissionStatus
 
 
@@ -19,12 +20,14 @@ class Mission(Base):
     reference: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     due_date: Mapped[date] = mapped_column(Date, nullable=False)
     segments: Mapped[List["Segment"]] = relationship(secondary="mission_segments")
-    status: Mapped[int] = mapped_column(Enum(MissionStatus))
+    pods: Mapped[List["POD"]] = relationship(POD)
+    status: Mapped[str] = mapped_column(Enum(MissionStatus))
 
     def to_json(self, detailed=False):
         details = {}
         if detailed:
             details['segments'] = [segment.to_json() for segment in self.segments]
+            details['pods'] = [pods.to_json() for pods in self.pods]
 
         return {
             'id': self.id,

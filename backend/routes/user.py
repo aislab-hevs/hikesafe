@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from configuration.database import get_db
 from configuration.keycloak import get_user, is_admin_dependency
-from models.user import User
+from models import User
 from schemas.user import RoleAssignment
 
 user_router = APIRouter()

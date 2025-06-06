@@ -1,18 +1,18 @@
 from datetime import date
-from enum import IntEnum
+from enum import StrEnum
 from typing import List, Optional
 
 from pydantic import BaseModel, conlist, constr
 
 
-class MissionStatus(IntEnum):
-    TO_DO = 0
-    STARTED = 1
-    STOPPED = 2
-    TO_VALIDATE = 3
-    VALIDATED = 4
-    TRAINING = 5
-    EXAM = 6
+class MissionStatus(StrEnum):
+    TO_DO = "TO_DO"
+    STARTED = "STARTED"
+    STOPPED = "STOPPED"
+    TO_VALIDATE = "TO_VALIDATE"
+    VALIDATED = "VALIDATED"
+    TRAINING = "TRAINING"
+    EXAM = "EXAM"
 
 
 class SegmentSchema(BaseModel):

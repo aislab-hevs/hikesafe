@@ -1,7 +1,9 @@
+from keycloak.authorization import Role
 from sqlalchemy import Integer, String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
+from schemas.user import RoleEnum
 
 
 class User(Base):
@@ -13,6 +15,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(50), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), default=1)
     role: Mapped["Role"] = relationship(foreign_keys=[role_id])
+
+    def has_role(self, role: RoleEnum):
+        return self.role_id == role.value
 
     def to_json(self):
         return {

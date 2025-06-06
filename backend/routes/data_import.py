@@ -1,5 +1,5 @@
 import sqlalchemy.exc
-from fastapi import APIRouter, Response, status, HTTPException
+from fastapi import APIRouter, status, HTTPException
 from fastapi.params import Depends
 from sqlalchemy.orm import Session
 

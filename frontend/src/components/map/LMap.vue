@@ -116,6 +116,10 @@ defineExpose({ getMap, getGroup })
   color: black;
 }
 
+:deep(.leaflet-geosearch-bar > form > .results.active) {
+  color: black;
+}
+
 .default {
   height: 100%;
   width: 100%;

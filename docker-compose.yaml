@@ -32,11 +32,11 @@ services:
     command:
       - start-dev
     networks:
-      - hikesafe-prod
-      - hikesafe-backend
+      - prod
+      - backend
     labels:
       - traefik.http.routers.hikesafe-keycloak.rule=Host(`auth.${TRAEFIK_HOST}`)
-      - traefik.docker.network=hikesafe-prod
+      - traefik.docker.network=prod
       - traefik.enable=true
 
   auth-database:
@@ -50,7 +50,7 @@ services:
     volumes:
       - hikesafe-auth-db-data:/var/lib/postgresql/data
     networks:
-      - hikesafe-backend
+      - backend
     ports:
       - '5432:5432'
 
@@ -65,7 +65,7 @@ services:
     volumes:
       - hikesafe-app-db-data:/var/lib/postgresql/data
     networks:
-      - hikesafe-backend
+      - backend
     ports:
       - '5000:5432'
 
@@ -78,12 +78,12 @@ services:
     env_file:
       - .env
     networks:
-      - hikesafe-prod
-      - hikesafe-backend
+      - prod
+      - backend
     labels:
       - traefik.http.routers.hikesafe-frontend.rule=Host(`${TRAEFIK_HOST}`)
       - traefik.frontend.rule=Host:${TRAEFIK_HOST}
-      - traefik.docker.network=hikesafe-prod
+      - traefik.docker.network=prod
       - traefik.enable=true
 
   backend:
@@ -98,7 +98,8 @@ services:
       - ./backend/data/:/app/data
       - ./backend/import/:/app/import
     networks:
-      - hikesafe-backend
+      - prod
+      - backend
     labels:
       - traefik.http.routers.hikesafe-backend.rule=Host(`api.${TRAEFIK_HOST}`)
       - traefik.docker.network=hikesafe-backend
@@ -110,7 +111,7 @@ volumes:
   hikesafe-app-db-data:
 
 networks:
-  hikesafe-prod:
+  prod:
     external: true
-  hikesafe-backend:
+  backend:
     external: false

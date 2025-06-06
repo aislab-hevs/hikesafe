@@ -1,14 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from typing import List, Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Response, Body
 from shapely.geometry.linestring import LineString
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from configuration.database import get_db
 from configuration.keycloak import get_user, is_admin_dependency
-from models.mission import Mission, Segment
-from models.user import User
+from models import Mission, Segment, User
 from schemas.mission import MissionSchema, MissionStatus, SegmentSchema
-from typing import List
+from schemas.user import RoleEnum
 
 mission_router = APIRouter()
 
@@ -121,3 +122,23 @@ def find_segments(segments: List[SegmentSchema], db: Session):
         db_segments.append(db_segment)
 
     return db_segments
+
+
+@mission_router.post('/{mission_id:int}/status/')
+async def update_mission_status(mission_id: int, status: Annotated[MissionStatus, Body(embed=True)],
+                                db: Session = Depends(get_db), user: User = Depends(get_user)):
+    search_kwargs = {'id': mission_id}
+    if not user.has_role(RoleEnum.Admin):
+        search_kwargs['user_id'] = user.id
+
+    try:
+        mission = db.query(Mission).filter_by(**search_kwargs).one_or_none()
+        if not mission:
+            raise HTTPException(status_code=404, detail="Mission not found")
+
+        mission.status = status.value
+        db.commit()
+
+        return Response(status_code=204)
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Something went wrong while updating the mission")
