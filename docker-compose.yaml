@@ -30,7 +30,7 @@ services:
     volumes:
       - hikesafe-keycloak-data:/opt/keycloak/data/
     command:
-      - start-dev
+      - start
     networks:
       - prod
       - backend
@@ -62,6 +62,11 @@ services:
       POSTGRES_DB: ${POSTGIS_DATABASE}
       POSTGRES_PASSWORD: ${POSTGIS_PASSWORD}
       POSTGRES_USER: ${POSTGIS_USER}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $POSTGIS_USER -d $POSTGIS_DATABASE" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - hikesafe-app-db-data:/var/lib/postgresql/data
     networks:
@@ -92,6 +97,9 @@ services:
     build:
       context: .
       dockerfile: containers/backend.Dockerfile
+    depends_on:
+      app-database:
+        condition: service_healthy
     env_file:
       - .env
     volumes:
@@ -102,7 +110,7 @@ services:
       - backend
     labels:
       - traefik.http.routers.hikesafe-backend.rule=Host(`api.${TRAEFIK_HOST}`)
-      - traefik.docker.network=hikesafe-backend
+      - traefik.docker.network=prod
       - traefik.enable=true
 
 volumes:

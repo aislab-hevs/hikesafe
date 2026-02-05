@@ -1,22 +1,30 @@
-<script setup>
-const model = defineModel({ default: [0, 0] })
-const props = defineProps({
-  title: { type: String, required: true },
-  choices: { type: Object },
-  ticks: { type: Object },
-  showLabels: { type: Boolean, default: false },
-  filterKey: { type: String },
-})
-const emit = defineEmits(['end'])
+<script lang="ts" setup>
+import type { RouteChoice } from '@/lib/route-choices.ts'
 
-const tickLength = props.ticks ? Object.keys(props.ticks)?.length : props.choices.length - 1
+interface RangeSliderFilterProps {
+  translationKey: string
+  choices?: RouteChoice[]
+  ticks?: { [key: number]: string }
+  showLabels?: boolean
+  filterKey: string
+}
+
+interface RangeSliderFilterEmits {
+  end: [string, [number, number]]
+}
+
+const model = defineModel<[number, number]>({ default: () => [0, 0] })
+const props = withDefaults(defineProps<RangeSliderFilterProps>(), { showLabels: false })
+defineEmits<RangeSliderFilterEmits>()
+
+const tickLength = props.ticks ? Object.keys(props.ticks)?.length : props.choices!.length - 1
 const defaultTicks = Array.from({ length: tickLength }, (_, i) => i + 1)
 </script>
 
 <template>
   <div class="d-flex mb-5">
-    <div class="flex-grow-1" :style="{ maxWidth: showLabels && !ticks ? '68%' : '100%' }">
-      <div>{{ title }}</div>
+    <div :style="{ maxWidth: showLabels && !ticks ? '68%' : '100%' }" class="flex-grow-1">
+      <div>{{ $t(`home.filterTitles.${translationKey}`) }}</div>
       <v-range-slider
         v-model="model"
         color="primary"
@@ -26,12 +34,12 @@ const defaultTicks = Array.from({ length: tickLength }, (_, i) => i + 1)
         show-ticks="always"
         hide-details
         :ticks="ticks ?? defaultTicks"
-        @end="(value) => emit('end', filterKey, value)"
+        @end="(value: [number, number]) => $emit('end', filterKey, value)"
       />
     </div>
     <div v-if="showLabels && !ticks" class="d-flex flex-column pl-3 justify-end">
-      <small>{{ choices[model[0]].title }}</small>
-      <small>{{ choices[model[1]].title }}</small>
+      <small>{{ $t(choices![model[0]]!.key) }}</small>
+      <small>{{ $t(choices![model[1]]!.key) }}</small>
     </div>
   </div>
 </template>

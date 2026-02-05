@@ -1,7 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { mdiCheckCircleOutline, mdiCloseCircleOutline } from '@mdi/js'
 
-defineProps({ verified: { type: Boolean, required: true } })
+interface VerifiedIconProps {
+  verified?: boolean
+}
+
+withDefaults(defineProps<VerifiedIconProps>(), { verified: true })
 </script>
 
 <template>

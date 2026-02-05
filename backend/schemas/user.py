@@ -1,16 +1,16 @@
-from enum import IntEnum
+from enum import StrEnum
 
 from pydantic import BaseModel
 
 
-class RoleEnum(IntEnum):
-    User = 1
-    Admin = 2
-    Beginner = 3
-    Advanced = 4
-    Expert = 5
+class Role(StrEnum):
+    USER = "USER"
+    ADMIN = "ADMIN"
+    BEGINNER = "BEGINNER"
+    ADVANCED = "ADVANCED"
+    EXPERT = "EXPERT"
 
 
 class RoleAssignment(BaseModel):
-    role_id: RoleEnum
+    role: Role
     user_id: int

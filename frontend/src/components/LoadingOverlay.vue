@@ -1,27 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watchEffect } from 'vue'
 
-const props = defineProps({
-  loading: { type: Boolean, default: false },
-})
+interface LoadingOverlayProps {
+  loading: boolean
+}
 
-const open = ref(props.loading)
+const props = withDefaults(defineProps<LoadingOverlayProps>(), { loading: false })
 
-watchEffect(() => {
-  open.value = props.loading
-})
+const open = ref<boolean>(props.loading)
+
+watchEffect(() => (open.value = props.loading))
 </script>
 
 <template>
-  <v-overlay v-model="open" class="spinner" persistent scroll-strategy="block">
+  <v-overlay
+    v-model="open"
+    class="d-flex align-center justify-center"
+    persistent
+    scroll-strategy="block"
+  >
     <v-progress-circular indeterminate size="50" color="primary" />
   </v-overlay>
 </template>
 
-<style scoped>
-.spinner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-</style>
+<style scoped></style>

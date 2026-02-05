@@ -1,44 +1,36 @@
-<script setup>
-import { computed, onBeforeMount, ref } from 'vue'
+<script setup lang="ts">
+import { ref, useTemplateRef } from 'vue'
 import { mdiFilter, mdiFormatListBulleted, mdiMap } from '@mdi/js'
-import RouteMap from '@/components/home/RouteMap.vue'
+import { useRouteStore } from '@/stores/useRouteStore.ts'
 import RouteFilter from '@/components/home/RouteFilter.vue'
-import { useRouteStore } from '@/stores/useRouteStore.js'
-import useAppbar from '@/composables/useAppbar.js'
 import RouteList from '@/components/home/RouteList.vue'
+import RouteMap from '@/components/home/RouteMap.vue'
 
-const { appbarRef } = useAppbar()
 const routeStore = useRouteStore()
-const topbarRef = ref()
-const showMap = ref(true)
+routeStore.clearFilter()
 
-const height = computed(() => `calc(100vh - ${appbarRef.value.height}px - 24px)`)
-
-onBeforeMount(() => routeStore.clearFilter())
+const topbarRef = useTemplateRef<HTMLDivElement>('topbarRef')
+const showMap = ref<boolean>(true)
 </script>
 
 <template>
   <div class="d-flex flex-grow-1 ma-3 ga-3">
-    <RouteFilter :style="{ height }" />
-    <v-card elevation="2" class="top-bar flex-grow-1" :style="{ height }">
-      <div
-        class="d-flex justify-space-between align-center mr-3"
-        style="margin-bottom: 8px"
-        ref="topbarRef"
-      >
+    <RouteFilter class="content-height" />
+    <v-card elevation="2" class="top-bar flex-grow-1 content-height">
+      <div ref="topbarRef" class="d-flex justify-space-between align-center mr-3 mb-2">
         <div class="d-flex ga-3">
           <v-btn color="#6c757d" :prepend-icon="mdiFilter" @click="routeStore.toggleFilters()">
-            Filter
+            {{ $t('general.filter') }}
           </v-btn>
           <v-btn
             color="#6c757d"
             :prepend-icon="showMap ? mdiFormatListBulleted : mdiMap"
             @click="showMap = !showMap"
           >
-            {{ showMap ? 'List' : 'Map' }}
+            {{ $t(showMap ? 'general.list' : 'general.map') }}
           </v-btn>
         </div>
-        <strong>Results: {{ routeStore.filteredRoutes.length }}</strong>
+        <strong>{{ $t('home.results', { count: routeStore.filteredRoutes.length }) }}</strong>
       </div>
       <div
         v-if="topbarRef"
@@ -61,6 +53,10 @@ onBeforeMount(() => routeStore.clearFilter())
 
 .top-bar {
   padding: 8px;
+}
+
+.content-height {
+  height: calc(100vh - 64px - 24px);
 }
 
 button {

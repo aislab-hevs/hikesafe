@@ -37,10 +37,10 @@ class Mission {
       reference: data["reference"] as bool,
       dueDate: (data["dueDate"] as String).split("-").reversed.join("."),
       status: MissionStatus.fromString(data["status"] as String),
-      segments: data.containsKey("segments")
+      segments: data.containsKey("segments") && data["segments"] != null
           ? (data["segments"] as List<dynamic>).map((segment) => Segment.fromMap(segment)).toList()
           : [],
-      pods: data.containsKey("pods")
+      pods: data.containsKey("pods") && data["pods"] != null
           ? (data["pods"] as List<dynamic>).map((pod) => Pod.fromMap(pod)).toList()
           : [],
     );

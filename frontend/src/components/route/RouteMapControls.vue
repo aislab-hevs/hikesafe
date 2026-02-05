@@ -1,31 +1,33 @@
-<script setup>
-import { ref } from 'vue'
-import { useRouteEvaluationStore } from '@/stores/useRouteEvaluationStore.js'
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { mdiCog } from '@mdi/js'
+import { useRouteEvaluationStore } from '@/stores/useRouteEvaluationStore.ts'
 
-const open = ref(false)
+const open = ref<boolean>(false)
 const store = useRouteEvaluationStore()
+const { t } = useI18n()
 
-const items = [
-  { label: 'By the physical level', value: 'physicalLevel' },
-  { label: 'By the technical level', value: 'technicalLevel' },
-  { label: 'By the risk', value: 'riskLevel' },
-]
+const items = computed<{ label: string; value: string }[]>(() => [
+  { label: t('home.iconColoringByPhysical'), value: 'physicalLevel' },
+  { label: t('home.iconColoringByTechnical'), value: 'technicalLevel' },
+  { label: t('home.iconColoringByRisk'), value: 'riskLevel' },
+])
 </script>
 
 <template>
   <v-sheet id="settings-sheet" theme="light" style="padding: 4px" @mouseleave="open = false">
     <v-icon v-if="!open" :icon="mdiCog" size="30" @click="open = true" />
-    <v-radio-group v-else hide-details v-model="store.evaluation" density="compact" color="primary">
+    <v-radio-group v-else v-model="store.evaluation" hide-details density="compact" color="primary">
       <template #label>
-        <strong class="radio-header">Icon coloring</strong>
+        <strong class="radio-header">{{ $t('home.iconColoring') }}</strong>
       </template>
       <v-radio
         v-for="item in items"
         :key="item.value"
         :value="item.value"
         readonly
-        @click="() => store.setEvaluation(item.value)"
+        @click="store.setEvaluation(item.value)"
       >
         <template #label>
           <span class="radio-label">{{ item.label }}</span>

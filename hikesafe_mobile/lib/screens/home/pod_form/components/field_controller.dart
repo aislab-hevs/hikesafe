@@ -19,7 +19,7 @@ class FieldBinding extends Bindings {
       if (field != null) initialValues[field.dbKey] = value;
     }
 
-    initialValues["type_id"] = pod.typeId;
+    initialValues["type_id"] = pod.type.id;
     initialValues["description"] = pod.description;
     initialValues["location"] = pod.location;
     initialValues["images"] = pod.images;
@@ -79,10 +79,14 @@ class FieldController extends GetxController {
   }
 
   Future<void> saveFormData() async {
+    final Map<String, dynamic> data = Map.from(values);
+    data["type"] = PodType.fromId(data["type_id"] as int).toSnackCaseString();
+    data.remove("type_id");
+
     if (podId != null) {
-      await _missionController.updatePod(podId!, values);
+      await _missionController.updatePod(podId!, data);
     } else {
-      await _missionController.addPod(values);
+      await _missionController.addPod(data);
     }
   }
 

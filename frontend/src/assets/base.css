@@ -12,3 +12,29 @@
 .odd-light {
   background-color: rgb(var(--v-theme-surface-darken-1));
 }
+
+.custom-checkbox > .v-input__control > .v-selection-control > .v-selection-control__wrapper {
+  margin-right: 4px;
+}
+
+.uppercase-button {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.lowercase-button {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+.leaflet-control-geosearch > form > input {
+  background-color: white;
+}
+
+button.show-more-button svg {
+  transition: transform 250ms ease-in-out;
+}
+
+button.show-more-button.expanded svg {
+  transform: rotate(180deg);
+}

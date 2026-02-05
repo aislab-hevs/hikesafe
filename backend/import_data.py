@@ -8,8 +8,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from configuration.database import SessionLocal, Base
-from models import Language, POD, PodImage, PodType, User, Role
-from schemas.pod import PodStatus
+from models import Language, POD, PodImage, User
+from schemas.pod import PodStatus, PodType
+from schemas.user import Role
 
 
 def _update_pg_sequence(session, table: Type[Base]):
@@ -35,25 +36,6 @@ def _import_images(session: Session):
     return images
 
 
-def _import_pod_types(session: Session):
-    types = [
-        PodType(id=1, name="Other"),
-        PodType(id=2, name="Path"),
-        PodType(id=3, name="Stream"),
-        PodType(id=4, name="Crest"),
-        PodType(id=5, name="Ladders"),
-        PodType(id=6, name="Stairs"),
-        PodType(id=7, name="Obstacle"),
-        PodType(id=8, name="Temporary Obstacle"),
-        PodType(id=9, name="Slope"),
-        PodType(id=10, name="Stones"),
-        PodType(id=11, name="Bridge"),
-        PodType(id=12, name="Roots"),
-    ]
-    _update_pg_sequence(session, PodType)
-    session.add_all(types)
-
-
 def _import_pods(session: Session, images: dict):
     names = os.listdir('./import')
     # Remove .gitignore from list
@@ -61,19 +43,16 @@ def _import_pods(session: Session, images: dict):
         names.remove('.gitignore')
 
     for name in names:
-        with open(f'./import/{name}', 'r') as file:
+        with open(f'./import/{name}', 'r', encoding="UTF-8") as file:
             data = json.load(file)
 
             data['date'] = datetime.fromisoformat(data['date'])
             data['status'] = PodStatus(data['status'])
             data['language'] = Language(data['language'])
+            data['type'] = PodType(data['type'])
+
             if data['modification_date']:
                 data['modification_date'] = datetime.fromisoformat(data['modification_date'])
-
-            if data['name']:
-                pod_type = int(data['name']) - 45
-                if pod_type <= 12: data['type_id'] = pod_type
-            del data['name']
 
             pod_images = []
             for image in data['img_names']:
@@ -89,34 +68,16 @@ def _import_pods(session: Session, images: dict):
             session.add(pod)
 
 
-def _import_roles(session: Session):
-    roles = [
-        Role(id=1, name="User"),
-        Role(id=2, name="Admin"),
-        Role(id=3, name="Beginner"),
-        Role(id=4, name="Advanced"),
-        Role(id=5, name="Expert"),
-    ]
-    _update_pg_sequence(session, Role)
-    session.add_all(roles)
-
-
 def _set_admin_user(session: Session, uuid: str, firstname: str = "", lastname: str = "", email: str = ""):
     user = session.query(User).filter_by(uuid=uuid).one_or_none()
     if not user:
-        user = User(uuid=uuid, firstname=firstname or "", lastname=lastname or "", email=email or "", role_id=2)
+        user = User(uuid=uuid, firstname=firstname or "", lastname=lastname or "", email=email or "", role=Role.ADMIN)
         session.add(user)
     else:
         if firstname: user.firstname = firstname
         if lastname: user.lastname = lastname
         if email: user.email = email
         user.role_id = 2
-
-
-def import_base_data(session: Session):
-    _import_roles(session)
-    _import_pod_types(session)
-    session.commit()
 
 
 def import_pods(session: Session):

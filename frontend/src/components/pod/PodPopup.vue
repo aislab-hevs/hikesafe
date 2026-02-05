@@ -1,60 +1,62 @@
-<script setup>
-import { dangerColors } from '@/lib/danger-colors.js'
-import { computed, onMounted, ref } from 'vue'
-import { useImageStore } from '@/stores/useImageStore.js'
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import type { Pod } from '@/types/api-types'
+import { dangerColors } from '@/lib/danger-colors.ts'
+import POD_TYPE, { PodTypeUtils } from '@/lib/pod/pod-type.ts'
+import { useImageStore } from '@/stores/useImageStore.ts'
 
-const props = defineProps({
-  pod: { type: Object, required: true },
-  types: { type: Array, required: true },
-  openDialog: { type: Function },
-  marker: { type: Object, required: true },
-  popup: { type: Object, required: true },
-  map: { type: Object, required: true },
-})
-
-const componentRef = ref()
-const image = ref()
-const imageStore = useImageStore()
-
-// The Popup is mounted in a separate Vue instance
-onMounted(async () => {
-  if (!props.pod.images.length) return
-  // Center the map on the popup directly, after the mount
-  center()
-  image.value = await imageStore.getImage(props.pod.images[0])
-  props.popup.on('popupopen', center)
-})
-
-function center() {
-  const point = props.map.project(props.marker.getLatLng())
-  point.y -= componentRef.value.clientHeight / 2
-  props.map.panTo(props.map.unproject(point), { animate: true })
+interface PodPopupProps {
+  pod: Pod | null | undefined
+  usePrivateImage?: boolean
 }
 
-const chips = [
-  { label: 'Risk Level', level: props.pod.riskLevel },
-  { label: 'Technical Level', level: props.pod.technicalLevel },
-]
+const props = withDefaults(defineProps<PodPopupProps>(), { usePrivateImage: false })
 
-const type = computed(() => props.types.find((t) => t.id === props.pod.typeId)?.name ?? 'Other')
-defineExpose({ center })
+const imageStore = useImageStore()
+
+const image = ref<string | null>()
+
+watch(
+  () => props.pod,
+  async () => {
+    if (!props.pod?.images.length) return
+    image.value = await imageStore.getImage(props.pod.images[0]!, props.usePrivateImage)
+  },
+  { immediate: true },
+)
+
+const chips = computed<{ key: string; level: number }[]>(() => {
+  if (!props.pod) return []
+  return [
+    { key: 'riskLevel', level: props.pod.riskLevel },
+    { key: 'technicalLevel', level: props.pod.technicalLevel },
+  ]
+})
+
+const type = computed<string>(() =>
+  PodTypeUtils.getTranslationKey(props.pod?.type ?? POD_TYPE.OTHER),
+)
 </script>
 
 <template>
-  <div @click="openDialog" ref="componentRef">
-    <strong>{{ type }}</strong>
+  <div>
+    <strong>{{ $t(type) }}</strong>
     <div class="value-container mt-1 mb-2 d-flex ga-3 justify-space-between">
       <v-chip
         v-for="chip in chips"
-        :key="chip.label"
+        :key="chip.key"
         variant="flat"
         size="small"
         density="comfortable"
         :color="dangerColors[chip.level - 1]"
         label
-        class="unselectable"
       >
-        {{ chip.label }}: {{ chip.level }}
+        {{
+          $t(`fieldNames.numbered`, {
+            label: $t(`fieldNames.${chip.key}`),
+            level: chip.level,
+          })
+        }}
       </v-chip>
     </div>
     <div v-if="image" class="image image-div" :style="{ backgroundImage: `url(${image})` }" />
@@ -68,7 +70,6 @@ strong {
 }
 
 .image {
-  width: 220px;
   height: 220px;
   border-radius: 5px;
 }

@@ -1,10 +1,25 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Optional
+from typing import Optional, Literal
 
 from pydantic import BaseModel, Field, conlist
 
 from models import Language
+
+
+class PodType(StrEnum):
+    OTHER = "OTHER"
+    PATH = "PATH"
+    STREAM = "STREAM"
+    CREST = "CREST"
+    LADDERS = "LADDERS"
+    STAIRS = "STAIRS"
+    OBSTACLE = "OBSTACLE"
+    TEMPORARY_OBSTACLE = "TEMPORARY_OBSTACLE"
+    SLOPE = "SLOPE"
+    STONES = "STONES"
+    BRIDGE = "BRIDGE"
+    ROOTS = "ROOTS"
 
 
 class PodStatus(StrEnum):
@@ -19,8 +34,8 @@ class Point(BaseModel):
     lng: float
 
 
-class PodSchemaIn(BaseModel):
-    type_id: int = Field(ge=1, le=12)
+class PodSchemaBase(BaseModel):
+    type: PodType
     description: Optional[str] = Field(default="", max_length=250)
     date: datetime
 
@@ -55,15 +70,21 @@ class PodSchemaIn(BaseModel):
     has_icy_passage: Optional[bool] = False
     has_stream: Optional[bool] = False
 
+
+class PodSchemaIn(PodSchemaBase):
     location: list[float] = conlist(float, min_length=2, max_length=2)
 
     language: Language
     mission_id: int
 
 
+class PodSchemaUpdateDataIn(PodSchemaBase):
+    location: Point
+    status: PodStatus
+
+
 class PodSchemaOut(PodSchemaIn):
     id: int
-    type_id: Optional[int]
 
     modification_date: Optional[datetime]
 
@@ -74,3 +95,46 @@ class PodSchemaOut(PodSchemaIn):
     images: list[int]
     is_deleted: bool
     status: PodStatus
+
+
+class PodQuerySortBySchema(BaseModel):
+    key: str
+    order: Literal["asc", "desc"]
+
+
+PodLevel = Literal[
+    "technical_level",
+    "risk_level",
+    "irregular_level",
+    "instability_level",
+    "slipperiness_level",
+    "obstacle_height_level",
+    "longitudinal_gradient_level",
+    "longitudinal_gradient_danger_level",
+    "width_level",
+    "downstream_slope_gradient",
+    "downstream_slope_length"
+]
+
+
+class PodQueryFilterSchema(BaseModel):
+    users: Optional[list[int]] = None
+    levels: Optional[dict[PodLevel, tuple[int, int]]] = None
+    status: Optional[list[PodStatus]] = None
+    types: Optional[list[PodType]] = None
+
+
+class PodQuerySchema(BaseModel):
+    items_per_page: int = 10
+    page: int = 1
+    order_by: Optional[PodQuerySortBySchema] = None
+    filters: Optional[PodQueryFilterSchema] = None
+
+    @property
+    def offset(self) -> int:
+        return (self.page - 1) * self.items_per_page
+
+
+class PodQueryResultSchema(BaseModel):
+    items: list[PodSchemaOut]
+    total: int

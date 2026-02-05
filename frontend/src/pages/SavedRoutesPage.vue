@@ -1,62 +1,35 @@
-<script setup>
-import { computed, onBeforeMount, ref } from 'vue'
-import HikeSafeService from '@/service/HikeSafeService.js'
-import { useRouter } from 'vue-router'
+<script setup lang="ts">
+import { computed, onUnmounted } from 'vue'
+import { storeToRefs } from 'pinia'
 import { mdiDelete, mdiMessageProcessingOutline } from '@mdi/js'
-import useThemeName from '@/composables/useThemeName.js'
-import useSnackbar from '@/composables/useSnackbar.js'
+import useThemeName from '@/composables/useThemeName.ts'
+import { useSavedRouteStore } from '@/stores/useSavedRouteStore.ts'
+import H4Title from '@/components/general/titles/H4Title.vue'
 
-const router = useRouter()
-const savedRoutes = ref([])
 const { name } = useThemeName()
-const { sendMessage, sendErrorMessage } = useSnackbar()
+const savedRouteStore = useSavedRouteStore()
+const { savedRoutes } = storeToRefs(savedRouteStore)
 
-onBeforeMount(async () => {
-  savedRoutes.value = await HikeSafeService.getSavedRoutes()
-})
+savedRouteStore.loadData()
 
-function formatDate(dateString) {
-  const date = new Date(Date.parse(dateString))
-  const formatedDate = date.toLocaleDateString('en-CH', {
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-  })
-  return formatedDate.replace('at', '-')
-}
+const oddClass = computed<string>(() => `odd-${name.value}`)
 
-function navigateToRoute(id) {
-  router.push(`/route/${id}`)
-}
-
-async function deleteRoute(id) {
-  try {
-    await HikeSafeService.deleteSavedRoute(id)
-    const index = savedRoutes.value.find((route) => route.id === id)
-    savedRoutes.value.splice(index, 1)
-    sendMessage('Route deleted successfully.')
-  } catch {
-    sendErrorMessage('Something went wrong while deleting the route.')
-  }
-}
-
-const oddClass = computed(() => {
-  return `odd-${name.value}`
+onUnmounted(() => {
+  savedRouteStore.$reset()
+  savedRouteStore.$dispose()
 })
 </script>
 
 <template>
-  <div id="root">
-    <h4>Saved Routes</h4>
+  <div class="flex-grow-1 ma-4">
+    <H4Title>{{ $t('savedRoutes.title') }}</H4Title>
     <v-table class="mt-3 elevation-1 rounded" density="comfortable" hover>
       <thead>
         <tr>
-          <th>#</th>
-          <th>Date</th>
-          <th>Route</th>
-          <th>Actions</th>
+          <th>{{ $t('general.number') }}</th>
+          <th>{{ $t('general.date') }}</th>
+          <th>{{ $t('general.route') }}</th>
+          <th>{{ $t('general.actions') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -65,34 +38,34 @@ const oddClass = computed(() => {
           :key="route.id"
           :class="{ [oddClass]: !(index % 2) }"
         >
-          <td style="width: 0">
+          <td class="w-0">
             <strong>{{ index }}</strong>
           </td>
-          <td style="width: 25%">{{ formatDate(route.date) }}</td>
-          <td @click="navigateToRoute(route.id)" class="name-cell">
+          <td class="w-25">{{ savedRouteStore.formatDate(route.date) }}</td>
+          <td class="name-cell" @click="savedRouteStore.navigateToRoute(route.id)">
             <strong>{{ route.name }}</strong>
           </td>
           <td>
-            <v-tooltip text="Delete Route" location="top" open-delay="500">
+            <v-tooltip :text="$t('savedRoutes.deleteRoute')" location="top" open-delay="500">
               <template #activator="{ props }">
                 <v-icon-btn
+                  v-bind="props"
                   :class="{ [oddClass]: !(index % 2) }"
                   :icon="mdiDelete"
                   color="error"
                   variant="text"
-                  @click="deleteRoute(route.id)"
-                  v-bind="props"
+                  @click="savedRouteStore.deleteRoute(route.id)"
                 />
               </template>
             </v-tooltip>
-            <v-tooltip text="Send Feedback" location="top" open-delay="500">
+            <v-tooltip :text="$t('savedRoutes.sendFeedback')" location="top" open-delay="500">
               <template #activator="{ props }">
                 <v-icon-btn
+                  v-bind="props"
                   :class="{ [oddClass]: !(index % 2) }"
                   :icon="mdiMessageProcessingOutline"
                   color="info"
                   variant="text"
-                  v-bind="props"
                 />
               </template>
             </v-tooltip>
@@ -104,11 +77,6 @@ const oddClass = computed(() => {
 </template>
 
 <style scoped>
-#root {
-  margin: 1rem;
-  flex-grow: 1;
-}
-
 .name-cell:hover {
   cursor: pointer;
   text-decoration: underline;

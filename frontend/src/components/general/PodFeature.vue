@@ -1,17 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { mdiCheckCircle, mdiCloseCircle } from '@mdi/js'
 
-defineProps({
-  name: { type: String, required: true },
-  available: { type: Boolean, default: false },
-})
+interface PodFeatureProps {
+  name: string
+  available?: boolean
+}
+
+withDefaults(defineProps<PodFeatureProps>(), { available: false })
 </script>
 
 <template>
   <div class="d-flex align-center">
     <v-icon v-if="available" :icon="mdiCheckCircle" color="success" />
     <v-icon v-else :icon="mdiCloseCircle" color="error" />
-    <span style="margin-left: 0.75rem; padding: 4px 0">{{ name }}</span>
+    <span class="ml-3 py-1 px-0">{{ name }}</span>
   </div>
 </template>
 

@@ -1,20 +1,35 @@
-<script setup>
-import { mdiCalendar } from '@mdi/js'
+<script setup lang="ts">
 import { ref, watch } from 'vue'
-import dayjs from 'dayjs'
+import dayjs, { type Dayjs } from 'dayjs'
+import { mdiCalendar } from '@mdi/js'
 
-defineProps({
-  variant: { type: String, default: 'outlined' },
-  density: { type: String, default: 'comfortable' },
-  label: { type: String, default: 'Date' },
-  name: { type: String },
-  hideDetails: { type: String, default: 'auto' },
+interface DatePickerProps {
+  name?: string
+  variant?:
+    | 'outlined'
+    | 'filled'
+    | 'plain'
+    | 'solo'
+    | 'solo-filled'
+    | 'solo-inverted'
+    | 'underlined'
+    | undefined
+  density?: 'default' | 'comfortable' | 'compact'
+  label?: string
+  hideDetails?: boolean | 'auto'
+}
+
+withDefaults(defineProps<DatePickerProps>(), {
+  variant: 'outlined',
+  density: 'comfortable',
+  label: 'Date',
+  hideDetails: 'auto',
 })
 
 const format = 'DD/MM/YYYY'
-const date = defineModel({ default: dayjs() })
-const visibleDate = ref(date.value.format(format))
-const open = ref(false)
+const date = defineModel<Dayjs>({ default: () => dayjs() })
+const visibleDate = ref<string>(date.value.format(format))
+const open = ref<boolean>(false)
 
 // Once the date changes, change the string shown in the text field
 watch(date, () => {
@@ -23,7 +38,7 @@ watch(date, () => {
 })
 
 // Open the date picker on any kind of click event
-function handleClick() {
+function handleClick(): void {
   if (!open.value) open.value = true
 }
 </script>
@@ -31,13 +46,13 @@ function handleClick() {
 <template>
   <div class="date-picker">
     <v-text-field
+      v-model="visibleDate"
       :variant
       :density
       :label
       :name="name || label"
       :placeholder="format"
       :hideDetails
-      v-model="visibleDate"
       readonly
       @click="handleClick"
     >
@@ -47,7 +62,7 @@ function handleClick() {
             <v-icon-btn v-bind="props" :icon="mdiCalendar" />
           </template>
           <!-- Stop the event propagation, so that the popup does not close on a click -->
-          <v-date-picker @click="(event) => event.stopPropagation()" v-model="date" />
+          <v-date-picker v-model="date" @click.stop />
         </v-menu>
       </template>
     </v-text-field>

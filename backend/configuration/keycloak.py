@@ -1,13 +1,13 @@
-from typing import Dict, Any, Annotated
+from typing import Any, Annotated
 
 from fastapi import Depends, Request, HTTPException
 from fastapi_keycloak_middleware import KeycloakConfiguration, setup_keycloak_middleware
-from sqlalchemy.orm import Session
+from sqlalchemy import select
 
-from configuration.database import get_db
+from configuration.database import DbDependency
 from configuration.settings import settings
 from models import User
-from schemas.user import RoleEnum
+from schemas.user import Role
 
 keycloak_config = KeycloakConfiguration(
     url=settings.KEYCLOAK_HOST,
@@ -28,7 +28,7 @@ public_endpoints = [
 
 
 # Used to map a user from the token to the HikeSafe user format
-async def map_user(userinfo: Dict[str, Any]) -> User:
+async def map_user(userinfo: dict[str, Any]) -> User:
     user = User()
 
     user.uuid = userinfo["sub"]
@@ -44,23 +44,24 @@ def add_keycloak_middleware(app):
 
 
 # Can be used as a dependency on endpoints to get the current user
-async def get_user(request: Request, db: Session = Depends(get_db)) -> User:
-    user = db.query(User).filter(User.uuid == request.user.uuid).one_or_none()
+async def get_user(request: Request, session: DbDependency) -> User:
+    user: User | None = session.scalars(select(User).filter_by(uuid=request.user.uuid)).one_or_none()
 
     # If the user is not found on the db, save it
     if user is None:
-        user = request.user
-        db.add(user)
-        db.commit()
+        user: User = request.user
+        session.add(user)
+        session.commit()
 
     return user
 
 
 # Used in the decorator as a dependency
 def is_admin_dependency(user: User = Depends(get_user)) -> bool:
-    if user.role_id == RoleEnum.Admin:
+    if user.role == Role.ADMIN:
         return True
     raise HTTPException(status_code=403, detail="Not authorized")
 
 
 UserDependency = Annotated[User, Depends(get_user)]
+AdminDependency = Depends(is_admin_dependency)

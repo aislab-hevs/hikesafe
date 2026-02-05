@@ -1,25 +1,35 @@
-<script setup>
-import { onWatcherCleanup, reactive, ref, watch, watchEffect } from 'vue'
+<script setup lang="ts">
+import { onWatcherCleanup, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { storeToRefs } from 'pinia'
+import L from 'leaflet'
 import { mdiAdjust, mdiSync } from '@mdi/js'
+import type { Coordinates, Segment } from '@/types/api-types'
+import SwissTopoService from '@/service/SwissTopoService.ts'
+import MapLayers from '@/lib/map/map-layers.ts'
+import { useSegmentStore } from '@/stores/useSegmentStore.ts'
+import { useMissionStore } from '@/stores/useMissionStore.ts'
 import LMap from '@/components/map/LMap.vue'
-import MapLayers from '@/lib/map/map-layers.js'
-import SwissTopoService from '@/service/SwissTopoService.js'
-import { useSegmentStore } from '@/stores/useSegmentStore.js'
 
-const props = defineProps({
-  showSelectedOnly: { type: Boolean, default: false },
-  mission: { type: Object },
-})
+interface MissionMapProps {
+  showOnlySelected: boolean
+}
 
-const mapRef = ref()
-const mapReady = ref(false)
-const zoom = ref(10)
-const center = reactive({ lat: 46.198526, lng: 7.3824137 })
+const props = withDefaults(defineProps<MissionMapProps>(), { showOnlySelected: false })
 
-const fetchingSegments = ref(false)
-const segments = ref([])
+const mapRef = useTemplateRef<InstanceType<typeof LMap>>('mapRef')
+const mapReady = ref<boolean>(false)
+const zoom = ref<number>(10)
+const center = reactive<Coordinates>({ lat: 46.198526, lng: 7.3824137 })
 
+const fetchingSegments = ref<boolean>(false)
+const segments = ref<Segment[]>([])
+
+const layer: L.TileLayer = MapLayers.getSwissTopo()
+
+const missionStore = useMissionStore()
 const segmentStore = useSegmentStore()
+
+const { loading } = storeToRefs(missionStore)
 
 // Gets the segment data from SwissTopo, once the map is ready and the user has zoomed in
 watchEffect(() => {
@@ -30,11 +40,11 @@ watchEffect(() => {
 
       fetchingSegments.value = true
       try {
-        const polyLineGroup = mapRef.value.getGroup('polyline')
-        const loadingGroup = mapRef.value.getGroup('loading')
+        const polyLineGroup = mapRef.value.getGroup('polyline')!
+        const loadingGroup = mapRef.value.getGroup('loading')!
 
         segmentStore.clearSegments(polyLineGroup)
-        segmentStore.addLoadingCircle(loadingGroup, center)
+        addLoadingCircle(loadingGroup, center)
 
         // Save the segments in a ref, they are added to the map in another watcher
         segments.value = await SwissTopoService.fetchAllSegments(
@@ -43,7 +53,7 @@ watchEffect(() => {
           controller.signal,
         )
 
-        segmentStore.clearLoadingCircle(loadingGroup)
+        clearLoadingCircle(loadingGroup)
       } finally {
         fetchingSegments.value = false
       }
@@ -58,14 +68,14 @@ watchEffect(() => {
   }
 })
 
-// Watcher for the segments and showSelectedOnly prop
-// This was seperated from the watchEffect, to prevent unnecessary API calls
-watch([segments, () => props.showSelectedOnly], () => {
+// Watcher for the segments and showOnlySelected prop
+// This was separated from the watchEffect, to prevent unnecessary API calls
+watch([segments, () => props.showOnlySelected], () => {
   if (!segments.value.length) return
 
-  const polyLineGroup = mapRef.value.getGroup('polyline')
+  const polyLineGroup = mapRef.value!.getGroup('polyline')!
   const selectedIds = segmentStore.selectedSegments.map((segment) => segment.id)
-  const segmentsToShow = props.showSelectedOnly
+  const segmentsToShow = props.showOnlySelected
     ? segments.value.filter((segment) => selectedIds.includes(segment.id))
     : segments.value
 
@@ -74,46 +84,49 @@ watch([segments, () => props.showSelectedOnly], () => {
 })
 
 // Load mission data
-const unwatch = watch(
-  () => props.mission,
-  () => {
-    if (!mapReady.value) return
-    const map = mapRef.value.getMap()
-    const polyLineGroup = mapRef.value.getGroup('polyline')
+watch(loading, () => {
+  if (!mapReady.value || loading.value) return
+  const map = mapRef.value!.getMap()!
+  const polyLineGroup = mapRef.value!.getGroup('polyline')!
 
-    const missionCenter = segmentStore.addSelectedSegments(polyLineGroup)
-    center.lat = missionCenter.lat
-    center.lng = missionCenter.lng
-    map.flyTo(missionCenter, 14, { animate: false })
+  const missionCenter = segmentStore.addSelectedSegmentsToMapGroup(polyLineGroup)
+  center.lat = missionCenter.lat
+  center.lng = missionCenter.lng
+  map.flyTo(missionCenter, 14, { animate: false })
+})
 
-    unwatch()
-  },
-)
-
-const handleMapReady = (map) => {
-  zoom.value = map.getZoom()
-  handleSetCenter(map.getCenter())
+function handleMapReady(map: L.Map | undefined | null): void {
+  zoom.value = map!.getZoom()
+  handleSetCenter(map!.getCenter())
   mapReady.value = true
 }
 
-const handleSetCenter = (mapCenter) => {
+function handleSetCenter(mapCenter: L.LatLng | Coordinates): void {
   center.lat = mapCenter.lat
   center.lng = mapCenter.lng
   segments.value = []
+}
+
+function addLoadingCircle(group: L.LayerGroup, center: Coordinates): void {
+  L.circle(center, { radius: 5000 }).addTo(group)
+}
+
+function clearLoadingCircle(group: L.LayerGroup): void {
+  group.clearLayers()
 }
 </script>
 
 <template>
   <LMap
     ref="mapRef"
-    :layers="[MapLayers.swissTopoNoColor]"
+    :layers="[layer]"
     :groups="['polyline', 'loading']"
     class="map"
     search
     scale
     @ready="handleMapReady"
     @dragend="handleSetCenter"
-    @zoomend="(mapZoom) => (zoom = mapZoom)"
+    @zoomend="(mapZoom: number) => (zoom = mapZoom)"
     @show-location="handleSetCenter"
   >
     <div class="icon-container">

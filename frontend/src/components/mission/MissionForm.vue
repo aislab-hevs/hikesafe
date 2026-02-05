@@ -1,154 +1,164 @@
-<script setup>
-import { computed, onBeforeMount, ref, watch } from 'vue'
-import { mdiContentSave, mdiDelete } from '@mdi/js'
-import dayjs from 'dayjs'
-import DatePicker from '@/components/general/DatePicker.vue'
-import HikeSafeService from '@/service/HikeSafeService.js'
-import { useSegmentStore } from '@/stores/useSegmentStore.js'
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import dayjs, { Dayjs } from 'dayjs'
+import { mdiArrowLeftRight, mdiContentSave, mdiDelete, mdiSwapHorizontalVariant } from '@mdi/js'
+import type { Mission, User } from '@/types/api-types'
+import useConfirm from '@/composables/useConfirm.ts'
+import { useMissionStore } from '@/stores/useMissionStore.ts'
+import { useSegmentStore } from '@/stores/useSegmentStore.ts'
+import { useUserStore } from '@/stores/useUserStore.ts'
+import DatePicker from '@/components/general/DatePicker.vue'
+import H2Title from '@/components/general/titles/H2Title.vue'
+import KpiCard from '@/components/general/kpi/KpiCard.vue'
 
-const props = defineProps({
-  showOnlySelected: { type: Boolean, default: false },
-  mission: { type: Object },
-})
-const emit = defineEmits(['update:showOnlySelected'])
+interface MissionFormProps {
+  showOnlySelected: boolean
+}
 
-const name = ref('')
-const volunteerOptions = ref([])
-const volunteer = ref()
-const date = ref(dayjs())
-const reference = ref(false)
+interface MissionFormEmits {
+  'update:showOnlySelected': [boolean]
+}
 
-// Store is used, because multiple components need access to the segments.
+withDefaults(defineProps<MissionFormProps>(), { showOnlySelected: false })
+defineEmits<MissionFormEmits>()
+
+const name = ref<string>('')
+const volunteer = ref<number | null>(null)
+const date = ref<Dayjs>(dayjs())
+const reference = ref<boolean>(false)
+
+const missionStore = useMissionStore()
 const segmentStore = useSegmentStore()
+const userStore = useUserStore()
 const router = useRouter()
 
-// The length of each segment is already calculated, they only need to be summed up
-const segmentLength = computed(() => {
-  const meters = segmentStore.selectedSegments.reduce((total, segment) => total + segment.length, 0)
-  return (meters / 1000).toFixed(2)
-})
+const { openDialog } = useConfirm()
+
+const { mission } = storeToRefs(missionStore)
+const { users, loading } = storeToRefs(userStore)
 
 // The required fields are name, volunteer and date
-const formValid = computed(() => name.value && volunteer.value && date.value)
+const formValid = computed<boolean>(() => !!(name.value && volunteer.value && date.value))
 
-onBeforeMount(async () => {
-  const users = await HikeSafeService.getAllUsers()
-  volunteerOptions.value = users.map((user) => ({
+const volunteerOptions = computed<{ title: string; value: number }[]>(() =>
+  users.value.map((user: User) => ({
     title: `${user.firstname} ${user.lastname} (${user.email})`,
     value: user.id,
-  }))
-})
-
-// Load mission data
-const unwatch = watch(
-  () => props.mission,
-  () => {
-    if (!props.mission) return
-    name.value = props.mission.name
-    volunteer.value = props.mission.userId
-    reference.value = props.mission.reference
-    date.value = dayjs(props.mission.dueDate)
-    unwatch()
-  },
+  })),
 )
 
-async function handleSave() {
-  const mission = {
+// Load mission data
+watch(
+  mission,
+  () => {
+    if (!mission.value) return
+    name.value = mission.value.name
+    volunteer.value = mission.value.userId || null
+    reference.value = mission.value.reference
+    date.value = dayjs(mission.value.dueDate)
+  },
+  { immediate: true },
+)
+
+async function handleSave(): Promise<void> {
+  const missionData: Mission = {
     name: name.value,
-    userId: volunteer.value,
-    due_date: date.value.format('YYYY-MM-DD'),
+    userId: volunteer.value!,
+    dueDate: date.value.format('YYYY-MM-DD'),
     reference: reference.value,
     segments: segmentStore.selectedSegments,
   }
 
-  if (props.mission) await HikeSafeService.updateMissionById(props.mission.id, mission)
-  else await HikeSafeService.createMission(mission)
+  if (mission.value?.id) await missionStore.updateMission(missionData)
+  else await missionStore.createMission(missionData)
 
-  router.push('/missions')
+  await router.push('/missions')
 }
 
-async function handleDelete() {
-  await HikeSafeService.deleteMission(props.mission.id)
-  router.push('/missions')
+function handleDelete(): void {
+  openDialog('missions.deleteMission', 'missions.deleteMissionContent', missionStore.deleteMission)
 }
 </script>
 
 <template>
   <v-card class="pa-3 d-flex flex-column ga-3">
     <template v-if="segmentStore.selectedSegments.length">
-      <div class="d-flex flex-column ga-3">
+      <div class="d-flex flex-column ga-2">
         <div class="d-flex justify-space-between align-center">
-          <h2>Selection Info</h2>
+          <H2Title>{{ $t('missions.selectionInfo') }}</H2Title>
           <v-checkbox
-            label="Show selected segments only"
-            hide-details
-            density="compact"
-            color="primary"
-            @update:modelValue="(value) => emit('update:showOnlySelected', value)"
+            :label="$t('missions.showSelectedSegmentsOnly')"
+            @update:modelValue="(value: any) => $emit('update:showOnlySelected', value as boolean)"
           />
         </div>
-        <div>Number of selected segments: {{ segmentStore.selectedSegments.length }}</div>
-        <div>Total distance of selected segments: {{ segmentLength }}km</div>
+        <div class="d-flex ga-3">
+          <KpiCard
+            :title="$t('missions.numberOfSelectedSegments')"
+            :content="segmentStore.selectedSegments.length.toString()"
+            :icon="mdiSwapHorizontalVariant"
+          />
+          <KpiCard
+            :title="$t('missions.totalSegmentDistance')"
+            :content="segmentStore.totalSegmentsLength"
+            unit="km"
+            :icon="mdiArrowLeftRight"
+          />
+        </div>
       </div>
       <v-divider />
-      <div class="d-flex flex-column ga-3">
+      <div class="d-flex flex-column ga-3 h-100">
         <div class="d-flex justify-space-between align-center">
-          <h2>Mission Settings</h2>
-          <v-checkbox
-            v-model="reference"
-            label="Reference Mission"
-            hide-details
-            density="compact"
-            color="primary"
-          />
+          <H2Title>{{ $t('missions.missionSettings') }}</H2Title>
+          <v-checkbox v-model="reference" :label="$t('missions.referenceMission')" />
         </div>
         <div class="d-flex ga-3 flex-column">
           <v-text-field
             v-model="name"
-            variant="outlined"
             density="comfortable"
-            label="Mission Name"
+            :label="$t('missions.missionName')"
             hide-details="auto"
             name="mission-name"
             maxlength="50"
           />
           <v-select
             v-model="volunteer"
-            variant="outlined"
             density="comfortable"
-            label="Volunteer"
+            :label="$t('missions.volunteer')"
             hide-details="auto"
             name="volunteer"
             :items="volunteerOptions"
+            :loading
           />
         </div>
-        <DatePicker v-model="date" label="Due date" name="due-date" />
+        <DatePicker v-model="date" :label="$t('missions.dueDate')" name="due-date" />
+        <v-divider class="mt-auto" />
         <div class="d-flex ga-3">
           <v-btn
+            class="flex-1-1-0"
             color="primary"
             :prepend-icon="mdiContentSave"
-            @click="handleSave"
             :disabled="!formValid"
-            class="flex-grow-1"
+            @click="handleSave"
           >
-            {{ mission ? 'Update Mission' : 'Create New Mission' }}
+            {{ $t(mission?.id ? 'missions.updateMission' : 'missions.createNewMission') }}
           </v-btn>
           <v-btn
-            v-if="mission"
+            v-if="mission?.id"
+            class="flex-1-1-0"
             color="error"
             :prepend-icon="mdiDelete"
-            @click="handleDelete"
-            class="flex-grow-1"
+            @click="handleDelete()"
           >
-            Delete Mission
+            {{ $t('missions.deleteMission') }}
           </v-btn>
         </div>
       </div>
     </template>
     <div v-else class="d-flex flex-column flex-grow-1 justify-center align-center">
-      <h2>Start by selecting some segments</h2>
-      <div>Click on a segment to add/remove it</div>
+      <H2Title>{{ $t('missions.noSegmentSelectedTitle') }}</H2Title>
+      <div>{{ $t('missions.noSegmentSelectedBody') }}</div>
     </div>
   </v-card>
 </template>

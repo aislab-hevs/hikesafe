@@ -1,31 +1,35 @@
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
 import { useDropZone, useFileDialog } from '@vueuse/core'
-import parseGpx from '@/lib/import/gpx-parser.js'
 import { mdiUpload } from '@mdi/js'
+import parseGpx, { type GpxOutput } from '@/lib/import/gpx-parser.ts'
 
-const emit = defineEmits(['upload'])
+interface GpxDropZoneEmits {
+  upload: [route: GpxOutput[], file: File]
+}
 
-const dropZoneRef = ref()
+const emit = defineEmits<GpxDropZoneEmits>()
 
-function onDrop(files) {
+const dropZoneRef = useTemplateRef<HTMLDivElement>('dropZoneRef')
+
+function onDrop(files: FileList | null): void {
   if (!files || files.length === 0) return
 
   const [file] = files
   // Only allow GPX files
-  if (!file.name.toLowerCase().endsWith('.gpx')) return
+  if (!file?.name.toLowerCase().endsWith('.gpx')) return
 
   const reader = new FileReader()
   reader.readAsText(file)
 
   reader.onloadend = (event) => {
-    const route = parseGpx(event.target.result)
+    const route = parseGpx(event.target!.result as string)
     emit('upload', route, file)
   }
 }
 
 const { isOverDropZone } = useDropZone(dropZoneRef, {
-  onDrop,
+  onDrop: (files: File[] | null) => onDrop(files as FileList | null),
   multiple: false,
 })
 
@@ -36,14 +40,14 @@ onChange(onDrop)
 </script>
 
 <template>
-  <div ref="dropZoneRef" :class="{ dropZone: true, dropZoneHover: isOverDropZone }" @click="open">
+  <div ref="dropZoneRef" :class="{ dropZone: true, dropZoneHover: isOverDropZone }" @click="open()">
     <template v-if="!isOverDropZone">
       <v-icon :icon="mdiUpload" size="40" color="primary" />
-      <span>Drag and drop, or click to select a file</span>
+      <span>{{ $t('routeImport.dropZoneTitle') }}</span>
     </template>
     <template v-else>
       <v-icon :icon="mdiUpload" size="40" />
-      <span>Drop the file to process it...</span>
+      <span>{{ $t('routeImport.dropZoneHover') }}</span>
     </template>
   </div>
 </template>

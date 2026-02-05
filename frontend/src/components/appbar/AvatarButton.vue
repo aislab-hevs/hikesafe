@@ -1,25 +1,28 @@
-<script setup>
-import KeycloakService from '@/service/KeycloakService.js'
+<script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { mdiAccount } from '@mdi/js'
+import KeycloakService from '@/service/KeycloakService.ts'
 
 const router = useRouter()
-let items
+const { t } = useI18n()
 
-if (KeycloakService.isLoggedIn.value) {
-  items = [
-    { title: 'Logout', click: KeycloakService.doLogout },
-    { title: 'Saved Routes', click: () => router.push('/saved-routes') },
-  ]
-} else {
-  items = [{ title: 'Login', click: KeycloakService.doLogin }]
-}
+const items = computed<{ title: string; click: () => void }[]>(() => {
+  if (KeycloakService.isLoggedIn.value) {
+    return [
+      { title: t('general.logout'), click: KeycloakService.doLogout },
+      { title: t('savedRoutes.title'), click: () => router.push('/saved-routes') },
+    ]
+  } else {
+    return [{ title: t('general.login'), click: KeycloakService.doLogin }]
+  }
+})
 
-const userInitials = computed(() => {
+const userInitials = computed<string>(() => {
   if (KeycloakService.isLoggedIn.value) {
     const { firstName, lastName } = KeycloakService.getUserInfo()
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()
+    return `${firstName?.charAt(0)}${lastName?.charAt(0)}`.toUpperCase()
   }
   return ''
 })
@@ -39,7 +42,7 @@ const userInitials = computed(() => {
   </v-hover>
   <v-menu activator="#avatar">
     <v-list>
-      <v-list-item v-for="(item, index) in items" :key="index" :value="index" @click="item.click">
+      <v-list-item v-for="(item, index) in items" :key="index" :value="index" @click="item.click()">
         <v-list-item-title>{{ item.title }}</v-list-item-title>
       </v-list-item>
     </v-list>

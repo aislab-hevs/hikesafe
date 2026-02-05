@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:change_case/change_case.dart';
 import 'package:hikesafe/models/point.dart';
 import 'package:hikesafe/services/api/api_service.dart';
 import 'package:hikesafe/services/api/extensions/pods.dart';
@@ -14,11 +15,36 @@ enum PodStatus {
       PodStatus.values.firstWhere((podStatus) => podStatus.toString() == "PodStatus.$status");
 }
 
+enum PodType {
+  other,
+  path,
+  stream,
+  crest,
+  ladders,
+  stairs,
+  obstacle,
+  temporaryObstacle,
+  slope,
+  stones,
+  bridge,
+  roots;
+
+  int get id => PodType.values.indexOf(this) + 1;
+
+  static PodType fromId(int id) => PodType.values[id - 1];
+
+  static PodType fromString(String status) => PodType.values.firstWhere(
+    (podType) => podType.toString() == "PodType.${status.toCamelCase()}",
+  );
+
+  String toSnackCaseString() => toString().split(".")[1].toSnakeCase().toUpperCase();
+}
+
 class Pod {
   final int id;
   final int missionId;
 
-  final int typeId;
+  final PodType type;
   final String? description;
 
   final DateTime date;
@@ -37,7 +63,7 @@ class Pod {
   Pod({
     required this.id,
     required this.missionId,
-    required this.typeId,
+    required this.type,
     required this.description,
     required this.date,
     required this.modificationDate,
@@ -51,9 +77,13 @@ class Pod {
   });
 
   factory Pod.fromMap(Map<String, dynamic> data) {
-    PodStatus status = PodStatus.fromString((data["status"] as String).toLowerCase());
-    Map<String, int> levels = {};
-    Map<String, bool> flags = {};
+    final PodStatus status = PodStatus.fromString((data["status"] as String).toLowerCase());
+    final PodType type = data["type"] != null
+        ? PodType.fromString(data["type"] as String)
+        : PodType.fromId(data["type_id"] as int);
+
+    final Map<String, int> levels = {};
+    final Map<String, bool> flags = {};
 
     data.forEach((String key, dynamic value) {
       if (value is int && !(key.toLowerCase()).endsWith("id")) {
@@ -66,7 +96,7 @@ class Pod {
     return Pod(
       id: data["id"] as int,
       missionId: data["missionId"] as int,
-      typeId: data["typeId"] as int,
+      type: type,
       description: data["description"] as String?,
       date: DateTime.parse(data["date"] as String),
       modificationDate: data["modificationDate"] != null
@@ -95,6 +125,6 @@ class Pod {
 
   @override
   String toString() {
-    return "Pod(id: $id, missionId: $missionId, typeId: $typeId, description: $description, date: $date, modificationDate: $modificationDate, levels: $levels, flags: $flags, location: $location, imageIds: $imageIds, images: ${images.length} language: $language, status: $status)";
+    return "Pod(id: $id, missionId: $missionId, type: $type, description: $description, date: $date, modificationDate: $modificationDate, levels: $levels, flags: $flags, location: $location, imageIds: $imageIds, images: ${images.length} language: $language, status: $status)";
   }
 }

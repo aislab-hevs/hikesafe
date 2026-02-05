@@ -1,21 +1,27 @@
-<script setup>
-import { dangerColors } from '@/lib/danger-colors.js'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import type { Route } from '@/types/api-types'
+import { dangerColors } from '@/lib/danger-colors.ts'
 import RouteIndicators from '@/components/route/RouteIndicators.vue'
 
-const props = defineProps({
-  route: { type: Object },
-  navigate: { type: Function },
-})
+interface RoutePopupProps {
+  route: Route
+}
 
-const chips = [
-  { label: 'Physical Level', level: props.route.physicalLevel },
-  { label: 'Technical Level', level: props.route.technicalLevel },
-  { label: 'Risk Level', level: props.route.riskLevel },
-]
+const props = defineProps<RoutePopupProps>()
+
+const router = useRouter()
+
+const chips = computed<{ label: string; level: number }[]>(() => [
+  { label: 'physicalLevel', level: props.route.physicalLevel },
+  { label: 'technicalLevel', level: props.route.technicalLevel },
+  { label: 'riskLevel', level: props.route.riskLevel },
+])
 </script>
 
 <template>
-  <div @click="navigate(route.id)">
+  <div @click="router.push(`route/${route.id}`)">
     <strong>{{ route.name }}</strong>
     <div class="value-container mt-1">
       <v-chip
@@ -25,12 +31,17 @@ const chips = [
         size="small"
         :color="dangerColors[chip.level - 1]"
         label
-        class="unselectable"
-        >{{ chip.label }}: {{ chip.level }}</v-chip
       >
+        {{
+          $t(`fieldNames.numbered`, {
+            label: $t(`fieldNames.${chip.label}`),
+            level: chip.level,
+          })
+        }}
+      </v-chip>
     </div>
     <div class="value-container mt-2">
-      <RouteIndicators :route="route" />
+      <RouteIndicators :route />
     </div>
   </div>
 </template>

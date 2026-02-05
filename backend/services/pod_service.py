@@ -6,19 +6,63 @@ from fastapi import HTTPException
 from geoalchemy2.shape import from_shape
 from pydantic import ValidationError
 from shapely.geometry.linestring import LineString
-from sqlalchemy import select
+from sqlalchemy import select, func, Select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.datastructures import FormData, UploadFile
 
 from models import Mission, POD, PodImage, PodImageAssociativeTable, User
 from schemas.mission import MissionStatus
-from schemas.pod import PodSchemaIn, PodStatus
-from schemas.route import Coordinates
-from schemas.user import RoleEnum
+from schemas.pod import PodSchemaIn, PodStatus, PodSchemaUpdateDataIn, PodQuerySchema, PodType
+from schemas.route import Coordinate
+from schemas.user import Role
 
 
 class PodService:
+    @staticmethod
+    def get_all_pods(query: PodQuerySchema, session: Session) -> tuple[list[POD], int]:
+        """
+        Get all pods from the database using the provided query object.
+        :param query: Query object
+        :param session: Database session
+        :return: The list of pods and the total number of pods with the current query
+        """
+        base_query = select(POD)
+
+        if query.filters:
+            if query.filters.users:
+                base_query = PodService._apply_user_filter(base_query, query.filters.users)
+
+            if query.filters.levels:
+                for field, level_range in query.filters.levels.items():
+                    base_query = PodService._apply_level_filter(base_query, field, level_range)
+
+            if query.filters.status:
+                base_query = PodService._apply_status_filter(base_query, query.filters.status)
+
+            if query.filters.types:
+                base_query = PodService._apply_type_filter(base_query, query.filters.types)
+
+        if query.order_by:
+            if query.order_by.order == 'asc':
+                search_query = base_query.order_by(getattr(POD, query.order_by.key))
+            else:
+                search_query = base_query.order_by(getattr(POD, query.order_by.key).desc())
+        else:
+            search_query = base_query
+
+        total: int = session.scalar(select(func.count()).select_from(base_query.subquery())) or 0
+        pods: list[POD] = list(
+            session.scalars(
+                search_query
+                .order_by(POD.id)
+                .offset(query.offset)
+                .limit(query.items_per_page)
+            ).all()
+        )
+
+        return pods, total
+
     @staticmethod
     def get_pod(pod_id: int, session: Session, user: User | None = None) -> POD:
         """
@@ -37,10 +81,10 @@ class PodService:
 
             if not user:
                 statement = statement.where(POD.status == PodStatus.VALIDATED)
-            elif not user.has_role(RoleEnum.Admin):
-                statement.where(POD.user_id == user.id)
+            elif not user.has_role(Role.ADMIN):
+                statement = statement.where(POD.user_id == user.id)
 
-            pod: POD = session.scalar(statement)
+            pod: POD | None = session.scalars(statement).one_or_none()
 
             if pod is None:
                 raise HTTPException(status_code=404, detail="Pod does not exist")
@@ -98,9 +142,6 @@ class PodService:
         pod = PodService.get_pod(pod_id, session, user)
         PodService._pod_mission_check(pod, session, user)
 
-        if pod.status == PodStatus.VALIDATED:
-            raise HTTPException(status_code=403, detail="Validated pods can not be updated")
-
         pod.update_from_dict(pod_schema.model_dump(), exclude=["date", "location"])
         pod.modification_date = pod_schema.date
         pod.location = f"POINT({pod_schema.location[0]} {pod_schema.location[1]})"
@@ -108,6 +149,28 @@ class PodService:
 
         PodService._delete_pod_image(pod.images, session, source_id=pod.id)
         pod.images = await PodService._create_pod_images(images)
+        session.commit()
+
+        return pod
+
+    @staticmethod
+    def update_pod_data(pod_id: int, pod_schema: PodSchemaUpdateDataIn, session: Session, user: User) -> POD:
+        """
+        Updates an existing pod, based on the provided PodSchemaUpdateDataIn.
+        Images do not get updated when calling this method.
+        :param pod_id: Pod id of the pod that should be updated
+        :param pod_schema: PodSchema with the new values
+        :param session: Database session
+        :param user: Owner of the pod
+        :return: Updated pod model
+        :raises: HTTPException, if the user is not allowed to update the pod
+        """
+        pod = PodService.get_pod(pod_id, session, user)
+        PodService._pod_mission_check(pod, session, user)
+
+        pod.update_from_dict(pod_schema.model_dump(), exclude=["date", "location"])
+        pod.modification_date = pod_schema.date
+        pod.location = f"POINT({pod_schema.location.lat} {pod_schema.location.lng})"
         session.commit()
 
         return pod
@@ -134,17 +197,20 @@ class PodService:
             raise HTTPException(status_code=404, detail=str(e))
 
     @staticmethod
-    def find_pods(route_data: list[Coordinates], session: Session) -> list[POD]:
-        try:
-            coordinates = list(map(lambda data: (data.lat, data.lng), route_data))
-            route = LineString(coordinates)
+    def find_pods(route_data: list[Coordinate], session: Session) -> list[POD]:
+        coordinates = list(map(lambda data: (data.lat, data.lng), route_data))
+        route = LineString(coordinates)
+        return PodService.find_pods_on_line_string(route, session)
 
+    @staticmethod
+    def find_pods_on_line_string(line_string: LineString, session: Session) -> list[POD]:
+        try:
             # Use the PostGis ST_DWithing method to find the pods.
             # The radius 0.00009 is approximately 10 meters
-            pods = session.scalars(select(POD).where(
-                POD.location.ST_DWithin(from_shape(route, srid=4326), 0.00009),
+            pods = list(session.scalars(select(POD).where(
+                POD.location.ST_DWithin(from_shape(line_string, srid=4326), 0.00009),
                 POD.status == PodStatus.VALIDATED
-            )).all()
+            )).all())
 
             return pods
         except SQLAlchemyError:
@@ -164,7 +230,7 @@ class PodService:
         :raises: HTTPException, if the user is not allowed to get the pod image
         """
         try:
-            image = session.scalar(select(PodImage).where(PodImage.id == image_id))
+            image: PodImage | None = session.scalars(select(PodImage).where(PodImage.id == image_id)).one_or_none()
 
             if user:
                 PodService._image_owner_check(image_id, session, user)
@@ -222,10 +288,14 @@ class PodService:
         :param pod: The pod to check
         :param user: Accessing user
         """
-        if user.has_role(RoleEnum.Admin):
+        if user.has_role(Role.ADMIN):
             return
 
-        mission: Mission = session.scalar(select(Mission).where(Mission.id == pod.mission_id))
+        mission: Mission | None = session.scalars(select(Mission).where(Mission.id == pod.mission_id)).one_or_none()
+
+        if not mission:
+            raise HTTPException(status_code=404, detail="Associated mission not found")
+
         if mission.status != MissionStatus.STARTED and pod.status != PodStatus.REQUESTED_CHANGES:
             raise HTTPException(status_code=403, detail="Pod can not be modified in the current state")
 
@@ -305,7 +375,7 @@ class PodService:
         :param user: Owner of the PodImage
         :raises: HTTPException if the image does not belong to the user
         """
-        if user.has_role(RoleEnum.Admin):
+        if user.has_role(Role.ADMIN):
             return
 
         pods = session.execute(
@@ -345,3 +415,49 @@ class PodService:
         :param filename: Filename on the file system
         """
         os.remove(f"./data/{filename}")
+
+    @staticmethod
+    def _apply_user_filter(query: Select[tuple[POD]], user_ids: list[int]):
+        """
+        Applies a user filter to an existing pod select query.
+        :param query: Pod select query
+        :param user_ids: List of user ids to filter with
+        :return: Updated select query
+        """
+        if len(user_ids) == 1:
+            return query.where(POD.user_id == user_ids[0])
+        return query.where(POD.user_id.in_(user_ids))
+
+    @staticmethod
+    def _apply_level_filter(query: Select[tuple[POD]], field: str, level_range: tuple[int, int]):
+        """
+        Applies a level filter to an existing pod select query.
+        :param query: Pod select query
+        :param field: Level name to filter with
+        :param level_range: Min and max level range
+        :return: Updated select query
+        """
+        attribute = getattr(POD, field)
+        if level_range[0] == level_range[1]:
+            return query.where(attribute == level_range[0])
+        return query.where(attribute >= level_range[0]).where(attribute <= level_range[1])
+
+    @staticmethod
+    def _apply_status_filter(query: Select[tuple[POD]], status: list[PodStatus]):
+        """
+        Applies a status filter to an existing pod select query.
+        :param query: Pod select query
+        :param status: Status to filter with
+        :return: Updated select query
+        """
+        return query.where(POD.status.in_(status))
+
+    @staticmethod
+    def _apply_type_filter(query: Select[tuple[POD]], types: list[PodType]):
+        """
+        Applies a type filter to an existing pod select query.
+        :param query: Pod select query
+        :param types: Types to filter with
+        :return: Updated select query
+        """
+        return query.where(POD.type.in_(types))

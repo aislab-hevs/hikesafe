@@ -1,5 +1,5 @@
-<script setup>
-import { useRouteStore } from '@/stores/useRouteStore.js'
+<script setup lang="ts">
+import { useRouteStore } from '@/stores/useRouteStore.ts'
 import RouteCard from '@/components/route/RouteCard.vue'
 
 // Component uses the filtered routes from the store

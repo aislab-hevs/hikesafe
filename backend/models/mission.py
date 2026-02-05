@@ -26,6 +26,7 @@ class Mission(Base):
     def to_json(self, detailed=False):
         details = {}
         if detailed:
+            self.pods.sort(key=lambda pod: pod.id)
             details['segments'] = [segment.to_json() for segment in self.segments]
             details['pods'] = [pods.to_json() for pods in self.pods]
 

@@ -1,144 +1,64 @@
-from typing import List, Annotated
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, Body
-from shapely.geometry.linestring import LineString
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Body
 
-from configuration.database import get_db
-from configuration.keycloak import get_user, is_admin_dependency
-from models import Mission, Segment, User
-from schemas.mission import MissionSchema, MissionStatus, SegmentSchema
-from schemas.user import RoleEnum
+from configuration.database import DbDependency
+from configuration.keycloak import UserDependency, AdminDependency
+from models import Mission
+from schemas.mission import MissionSchemaIn, MissionStatus, MissionSchemaOut
+from services.mission_service import MissionService
 
 mission_router = APIRouter()
 
 
-@mission_router.get('/')
-async def get_all_missions(detailed: bool = False, reference: bool = False, db: Session = Depends(get_db)):
+@mission_router.get('/', response_model=list[MissionSchemaOut])
+async def get_all_missions(session: DbDependency, detailed: bool = False, reference: bool = False):
     """
     Get all mission from the database. It is possible to include/exclude reference missions.
     The user can also decide, if they want to include the mission coordinates in the response.
     """
-    try:
-        missions = db.query(Mission).filter_by(reference=reference).all()
-        return [mission.to_json(detailed=detailed) for mission in missions]
-    except SQLAlchemyError:
-        return HTTPException(status_code=500, detail="Something went wrong while retrieving missions")
+    missions: list[Mission] = MissionService.get_all_missions(session, reference)
+    return [mission.to_json(detailed=detailed) for mission in missions]
 
 
-@mission_router.get('/{mission_id:int}/')
-async def get_mission_by_id(mission_id: int, detailed: bool = False, db: Session = Depends(get_db)):
+@mission_router.get('/{mission_id}/', response_model=MissionSchemaOut)
+async def get_mission_by_id(mission_id: int, session: DbDependency, detailed: bool = False):
     """
     Get a specific mission from the database.
     Users can decide, if they want to include the mission coordinates in the response.
     """
-    try:
-        mission = db.query(Mission).filter_by(id=mission_id).one_or_none()
-        if not mission:
-            raise HTTPException(status_code=404, detail="Mission not found")
-        return mission.to_json(detailed=detailed)
-    except SQLAlchemyError:
-        return HTTPException(status_code=500, detail="Something went wrong while retrieving mission")
+    mission: Mission = MissionService.get_mission_by_id(mission_id, session)
+    return mission.to_json(detailed=detailed)
 
 
-@mission_router.put('/', dependencies=[Depends(is_admin_dependency)])
-async def create_mission(mission: MissionSchema, db: Session = Depends(get_db), user: User = Depends(get_user)):
+@mission_router.put('/', response_model=MissionSchemaOut, dependencies=[AdminDependency])
+async def create_mission(mission: MissionSchemaIn, session: DbDependency, user: UserDependency):
     """
     Create a new mission.
     Only admins can create new missions.
     """
-    try:
-        segments = find_segments(mission.segments, db)
-
-        # All new missions start in the TO_DO state
-        new_mission = Mission(
-            user_id=mission.user_id,
-            creator_id=user.id,
-            due_date=mission.due_date,
-            reference=mission.reference,
-            name=mission.name,
-            segments=segments,
-            status=MissionStatus.TO_DO
-        )
-        db.add(new_mission)
-        db.commit()
-
-        return new_mission.to_json()
-    except SQLAlchemyError:
-        return HTTPException(status_code=500, detail="Something went wrong while creating the mission")
+    return MissionService.create_mission(mission, session, user).to_json()
 
 
-@mission_router.post('/{mission_id:int}/', dependencies=[Depends(is_admin_dependency)])
-async def update_mission(mission_id: int, updated_mission: MissionSchema, db: Session = Depends(get_db)):
+@mission_router.post('/{mission_id}/', response_model=MissionSchemaOut, dependencies=[AdminDependency])
+async def update_mission(mission_id: int, updated_mission: MissionSchemaIn, db: DbDependency):
     """
     Update an existing mission.
     Only admins can update missions.
     """
-    try:
-        mission = db.query(Mission).filter_by(id=mission_id).one_or_none()
-        if not mission:
-            raise HTTPException(status_code=404, detail="Mission not found")
-
-        mission.name = updated_mission.name
-        mission.user_id = updated_mission.user_id
-        mission.due_date = updated_mission.due_date
-        mission.reference = updated_mission.reference
-        mission.segments = find_segments(updated_mission.segments, db)
-
-        db.commit()
-        return mission.to_json()
-    except SQLAlchemyError:
-        return HTTPException(status_code=500, detail="Something went wrong while updating the mission")
+    return MissionService.update_mission(mission_id, updated_mission, db).to_json()
 
 
-@mission_router.delete('/{mission_id:int}/', dependencies=[Depends(is_admin_dependency)])
-async def delete_mission(mission_id: int, db: Session = Depends(get_db)):
+@mission_router.delete('/{mission_id}/', status_code=204, dependencies=[AdminDependency])
+async def delete_mission(mission_id: int, session: DbDependency):
     """
     Delete an existing mission.
     Only admins can delete missions.
     """
-    try:
-        mission = db.query(Mission).filter_by(id=mission_id).one_or_none()
-        if not mission:
-            raise HTTPException(status_code=404, detail="Mission not found")
-
-        db.delete(mission)
-        db.commit()
-
-        return Response(status_code=204)
-    except SQLAlchemyError:
-        raise HTTPException(status_code=500, detail="Something went wrong while deleting the mission")
+    MissionService.delete_mission(mission_id, session)
 
 
-def find_segments(segments: List[SegmentSchema], db: Session):
-    db_segments = []
-    for segment in segments:
-        # Check for each segment, if it was already saved in the db, otherwise save it
-        db_segment = db.query(Segment).filter_by(swisstopo_id=segment.id).one_or_none()
-        if not db_segment:
-            db_segment = Segment(swisstopo_id=segment.id, points=LineString(segment.coordinates).wkt)
-            db.add(db_segment)
-        db_segments.append(db_segment)
-
-    return db_segments
-
-
-@mission_router.post('/{mission_id:int}/status/')
+@mission_router.post('/{mission_id}/status/', status_code=204)
 async def update_mission_status(mission_id: int, status: Annotated[MissionStatus, Body(embed=True)],
-                                db: Session = Depends(get_db), user: User = Depends(get_user)):
-    search_kwargs = {'id': mission_id}
-    if not user.has_role(RoleEnum.Admin):
-        search_kwargs['user_id'] = user.id
-
-    try:
-        mission = db.query(Mission).filter_by(**search_kwargs).one_or_none()
-        if not mission:
-            raise HTTPException(status_code=404, detail="Mission not found")
-
-        mission.status = status.value
-        db.commit()
-
-        return Response(status_code=204)
-    except SQLAlchemyError:
-        raise HTTPException(status_code=500, detail="Something went wrong while updating the mission")
+                                session: DbDependency, user: UserDependency):
+    MissionService.update_mission_status(mission_id, status, session, user)

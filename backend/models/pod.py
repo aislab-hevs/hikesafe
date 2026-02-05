@@ -8,19 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from configuration.database import Base
 from models.language import Language
-from schemas.pod import PodStatus
-
-
-class PodType(Base):
-    __tablename__ = 'pod_types'
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
-    name: Mapped[str] = mapped_column(String(50), nullable=False)
-
-    def to_json(self):
-        return {
-            'id': self.id,
-            'name': self.name,
-        }
+from schemas.pod import PodStatus, PodType
 
 
 class PodImage(Base):
@@ -41,7 +29,7 @@ class POD(Base):
     __tablename__ = 'pods'
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
 
-    type_id: Mapped[int] = mapped_column(ForeignKey('pod_types.id'), nullable=True)
+    type: Mapped[PodType] = mapped_column(Enum(PodType), nullable=False)
     description: Mapped[String] = mapped_column(String(250), nullable=True)
 
     date: Mapped[datetime] = mapped_column(DateTime, default=func.now())

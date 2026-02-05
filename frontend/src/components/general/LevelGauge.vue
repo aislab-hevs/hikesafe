@@ -1,34 +1,45 @@
-<script setup>
-import { dangerColors } from '@/lib/danger-colors.js'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { dangerColors } from '@/lib/danger-colors.ts'
 import ValueRow from '@/components/general/ValueRow.vue'
 
-defineProps({
-  name: { type: String },
-  level: { type: Number, default: 0 },
-  maxLevel: { type: Number, default: 5 },
-  topBorder: { type: Boolean, default: false },
-  bottomBorder: { type: Boolean, default: true },
+interface LevelGaugeProps {
+  name: string
+  level?: number
+  maxLevel?: number
+  topBorder?: boolean
+  bottomBorder?: boolean
+}
+
+const props = withDefaults(defineProps<LevelGaugeProps>(), {
+  level: 0,
+  maxLevel: 5,
+  topBorder: false,
+  bottomBorder: true,
 })
+
+const color = computed<string>(() => dangerColors[props.level - 1] ?? dangerColors[0])
 </script>
 
 <template>
-  <ValueRow :top-border="topBorder" :bottom-border="bottomBorder" style="height: 2.125rem">
-    <span style="margin-right: 1rem">{{ name }}</span>
-    <div class="d-flex ga-3" style="padding: 0.5rem 0 0.5rem 0.5rem">
+  <ValueRow :top-border="topBorder" :bottom-border="bottomBorder">
+    <span class="mr-4">{{ name }}</span>
+    <div class="d-flex ga-2 circle-container">
       <div
         v-for="n in 5"
         :key="n"
         class="circle"
-        :style="{
-          ...(level >= n ? { backgroundColor: dangerColors[level - 1] } : {}),
-          ...(n > maxLevel ? { visibility: 'hidden' } : {}),
-        }"
+        :style="{ backgroundColor: level! >= n ? color : 'transparent', borderColor: color }"
       />
     </div>
   </ValueRow>
 </template>
 
 <style scoped>
+.circle-container {
+  padding: 0.5rem 0 0.5rem 0.5rem;
+}
+
 .circle {
   width: 1rem;
   height: 1rem;

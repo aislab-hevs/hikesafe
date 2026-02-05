@@ -1,6 +1,10 @@
+from datetime import datetime
+from typing import Optional
+
 from pydantic import BaseModel, field_validator
 
 from models import Route
+from schemas.pod import PodSchemaOut
 
 
 def build_int_limiter(max_value):
@@ -21,7 +25,7 @@ def empty_string_validator(value: str) -> str:
     return value
 
 
-class Coordinates(BaseModel):
+class Coordinate(BaseModel):
     lat: float
     lng: float
 
@@ -33,7 +37,7 @@ class RouteFeatures(BaseModel):
     is_vertigo: bool
 
 
-class RouteSchema(BaseModel):
+class RouteSchemaBase(BaseModel):
     name: str
     description: str
 
@@ -54,9 +58,6 @@ class RouteSchema(BaseModel):
     duration: int
     distance: int
 
-    features: RouteFeatures
-    data: list[Coordinates]
-
     _name_validator = field_validator('name')(empty_string_validator)
 
     _type_validator = field_validator('type')(max_2_limiter)
@@ -69,6 +70,11 @@ class RouteSchema(BaseModel):
     _obstacle_height_level_validator = field_validator('obstacle_height_level')(max_5_limiter)
     _longitudinal_gradient_level_validator = field_validator('longitudinal_gradient_level')(max_5_limiter)
     _width_level_validator = field_validator('width_level')(max_5_limiter)
+
+
+class RouteSchemaIn(RouteSchemaBase):
+    features: RouteFeatures
+    data: list[Coordinate]
 
     def to_db_model(self):
         route = Route()
@@ -86,3 +92,19 @@ class RouteSchema(BaseModel):
                 setattr(route, key, getattr(self, key))
 
         return route
+
+
+class RouteSchemaOut(RouteSchemaBase):
+    id: int
+    has_ladders: bool
+    has_bridges: bool
+    has_stairs: bool
+    is_vertigo: bool
+
+    points: Optional[list[Coordinate]] = None
+    start: Optional[Coordinate] = None
+    pods: Optional[list[PodSchemaOut]] = None
+
+
+class SavedRouteSchema(RouteSchemaOut):
+    date: datetime

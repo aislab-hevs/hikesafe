@@ -1,49 +1,67 @@
-<script setup>
-import RouteIndicators from '@/components/route/RouteIndicators.vue'
-import useThemeName from '@/composables/useThemeName.js'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import type { Route } from '@/types/api-types'
+import RouteChoices from '@/lib/route-choices.ts'
+import useThemeName from '@/composables/useThemeName.ts'
+import H4Title from '@/components/general/titles/H4Title.vue'
 import LevelIcon from '@/components/general/LevelIcon.vue'
-import RouteChoices from '@/components/import/route-choices.js'
+import RouteIndicators from '@/components/route/RouteIndicators.vue'
 
-const props = defineProps({ route: { type: Object, required: true } })
+interface RouteCardProps {
+  route: Route
+}
+
+interface Icon {
+  folder: 'physical' | 'technical' | 'risk'
+  level: number
+  tooltip: string
+}
+
+const props = defineProps<RouteCardProps>()
 
 const { name } = useThemeName()
 const router = useRouter()
+const { t } = useI18n()
+
 const { physicalLevel, technicalLevel, riskLevel } = props.route
-const icons = [
+const icons = computed<Icon[]>(() => [
   {
     folder: 'physical',
     level: physicalLevel,
-    tooltip: `Physical Level: ${physicalLevel} - ${RouteChoices.PhysicalLevels[physicalLevel].title}`,
+    tooltip: t('home.physicalLevelTooltip', {
+      level: physicalLevel,
+      key: t(RouteChoices.PhysicalLevels[physicalLevel]!.key),
+    }),
   },
   {
     folder: 'technical',
     level: technicalLevel,
-    tooltip: `Technical Level: ${technicalLevel} - ${RouteChoices.TechnicalLevels[technicalLevel].title}`,
+    tooltip: t('home.technicalLevelTooltip', {
+      level: technicalLevel,
+      key: t(RouteChoices.TechnicalLevels[technicalLevel]!.key),
+    }),
   },
   {
     folder: 'risk',
     level: riskLevel,
-    tooltip: `Risk Level: ${riskLevel} - ${RouteChoices.RiskLevels[riskLevel].title}`,
+    tooltip: t('home.riskLevelTooltip', {
+      level: riskLevel,
+      key: t(RouteChoices.RiskLevels[riskLevel]!.key),
+    }),
   },
-]
+])
 </script>
 
 <template>
   <v-card :class="`card-${name}`" class="card pa-3" @click="router.push(`/route/${route.id}`)">
-    <h4>{{ route.name }}</h4>
+    <H4Title>{{ route.name }}</H4Title>
     <div class="d-flex ga-2 my-1">
-      <LevelIcon
-        v-for="icon in icons"
-        :key="icon.folder"
-        :level="icon.level"
-        :folder="icon.folder"
-        style="height: 24px"
-        :tooltip="icon.tooltip"
-      />
+      <LevelIcon v-for="icon in icons" :key="icon.folder" v-bind="icon" class="level-icon" />
     </div>
     <div class="d-flex ga-3">
-      <RouteIndicators :route="route" />
+      <RouteIndicators :route />
     </div>
   </v-card>
 </template>
@@ -60,5 +78,8 @@ const icons = [
 }
 .card:hover {
   cursor: pointer;
+}
+.level-icon {
+  height: 24px;
 }
 </style>

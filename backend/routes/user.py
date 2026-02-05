@@ -33,7 +33,7 @@ async def get_user_role(request: Request, db: Session = Depends(get_db), user: U
         user.email = request.user.email
 
         db.commit()
-        return user.role.to_json()
+        return {"role": user.role.value}
     except SQLAlchemyError:
         return HTTPException(status_code=500, detail="There was an error while getting user role.")
 
@@ -46,7 +46,7 @@ async def assign_role(assignment: RoleAssignment, db: Session = Depends(get_db))
     """
     try:
         user = db.query(User).filter_by(id=assignment.user_id).one_or_none()
-        user.role_id = assignment.role_id
+        user.role = assignment.role
         db.commit()
         return Response(status_code=200)
     except SQLAlchemyError:

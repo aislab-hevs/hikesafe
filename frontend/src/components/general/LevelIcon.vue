@@ -1,11 +1,14 @@
-<script setup>
-defineProps({
-  folder: { type: String, required: true },
-  level: { type: Number, required: true },
-  tooltip: { type: String, default: '' },
-  openDelay: { type: Number, default: 500 },
-  location: { type: String, default: 'bottom' },
-})
+<script setup lang="ts">
+import type { Anchor } from 'vuetify/framework'
+
+interface LevelIconProps {
+  folder: string
+  level: number
+  tooltip?: string
+  openDelay?: number
+  location?: Anchor
+}
+withDefaults(defineProps<LevelIconProps>(), { tooltip: '', openDelay: 500, location: 'bottom' })
 </script>
 
 <template>
@@ -14,6 +17,7 @@ defineProps({
       <template #activator="{ props }">
         <img
           v-bind="props"
+          class="w-100 h-100"
           :src="`/level-icons/${folder}/${level}.png`"
           :alt="`${folder}-${level}`"
         />
@@ -22,9 +26,4 @@ defineProps({
   </span>
 </template>
 
-<style scoped>
-img {
-  width: 100%;
-  height: 100%;
-}
-</style>
+<style scoped></style>

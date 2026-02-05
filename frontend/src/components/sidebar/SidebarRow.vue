@@ -1,12 +1,14 @@
-<script setup>
-defineProps({
-  icon: String,
-  path: String,
-})
+<script setup lang="ts">
+interface SidebarRowProps {
+  icon: string
+  path: string
+}
+
+defineProps<SidebarRowProps>()
 </script>
 
 <template>
-  <v-list-item link :to="path" :prepend-icon="icon" class="sidebar-item" active-class="active">
+  <v-list-item class="sidebar-item" active-class="active" link :to="path" :prepend-icon="icon">
     <template #title>
       <slot>Title</slot>
     </template>

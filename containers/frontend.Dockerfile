@@ -1,10 +1,14 @@
-FROM node:22.11.0 as build
+FROM node:22.23.1 as build
 WORKDIR /app
+
+COPY /frontend/package.json package.json
+COPY /frontend/yarn.lock yarn.lock
+
+RUN yarn install --production=true
 
 COPY /frontend/. .
 COPY /.env .
 
-RUN yarn install --production=true
 RUN yarn build
 
 FROM nginx:latest

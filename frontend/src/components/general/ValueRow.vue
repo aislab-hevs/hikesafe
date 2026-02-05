@@ -1,8 +1,10 @@
-<script setup>
-defineProps({
-  topBorder: { type: Boolean, default: false },
-  bottomBorder: { type: Boolean, default: true },
-})
+<script setup lang="ts">
+interface ValueRowProps {
+  topBorder?: boolean
+  bottomBorder?: boolean
+}
+
+withDefaults(defineProps<ValueRowProps>(), { topBorder: false, bottomBorder: true })
 </script>
 
 <template>
