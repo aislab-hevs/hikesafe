@@ -117,7 +117,7 @@ export const useMissionStore = defineStore('mission', () => {
 
   function $reset(): void {
     mission.value = null
-    loading.value = true
+    loading.value = false
   }
 
   return {

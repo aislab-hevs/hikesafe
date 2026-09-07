@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { mdiCamera, mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 import { useRouteOverviewStore } from '@/stores/useRouteOverviewStore.ts'
-import H4Title from '@/components/general/titles/H4Title.vue'
+import RouteInfoCardTitle from '@/components/route/RouteInfoCardTitle.vue'
 
 interface RouteImageViewerEmits {
   click: []
@@ -37,10 +37,7 @@ function onDotClicked(index: number): void {
 
 <template>
   <v-card class="pa-3 d-flex flex-column ga-3">
-    <div class="d-flex align-center ga-2">
-      <v-icon :icon="mdiCamera" color="primary" />
-      <H4Title>{{ $t('routeOverview.difficultLocations') }}</H4Title>
-    </div>
+    <RouteInfoCardTitle :title="$t('routeOverview.difficultLocations')" :icon="mdiCamera" />
     <v-skeleton-loader class="flex-growth-1 h-100" :loading="loading || !images.length">
       <div v-if="images[currentImage]" class="image-container">
         <Transition :name="`slide-${slideDirection}`">
@@ -142,6 +139,12 @@ function onDotClicked(index: number): void {
 .slide-previous-enter-active,
 .slide-previous-leave-active {
   transition: transform 0.3s ease;
+}
+
+.slide-next-leave-active,
+.slide-previous-leave-active {
+  position: absolute;
+  inset: 0;
 }
 
 .slide-next-enter-from {

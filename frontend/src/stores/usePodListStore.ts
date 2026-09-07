@@ -8,11 +8,12 @@ import type {
   PodQueryResult,
 } from '@/types/api-types'
 import type { PodLevel } from '@/lib/pod/pod-choices.ts'
+import type { BaseLevel } from '@/lib/route-choices.ts'
 import type POD_STATUS from '@/lib/mission/pod-status.ts'
 import type POD_TYPE from '@/lib/pod/pod-type.ts'
 import HikeSafeService from '@/service/HikeSafeService.ts'
 
-export type AnyPodLevel = PodLevel | 'technicalLevel' | 'riskLevel'
+export type AnyPodLevel = BaseLevel | PodLevel
 
 export const levelLimits: { [key in AnyPodLevel]: number } = {
   technicalLevel: 5,
@@ -49,6 +50,7 @@ export const usePodListStore = defineStore('pods', () => {
     if (query.value.filters) {
       if (query.value.filters.users.length) total += 1
       if (query.value.filters.status?.length) total += 1
+      if (query.value.filters.types?.length) total += 1
       total += Object.keys(query.value.filters.levels).length
     }
 
@@ -147,7 +149,7 @@ export const usePodListStore = defineStore('pods', () => {
       (pod: Pod) => pod.id == updatedPod.id,
     )
 
-    if (!index || index === -1) return
+    if (index === undefined || index === -1) return
     allPods.value[query.value.page]![index] = updatedPod
   }
 

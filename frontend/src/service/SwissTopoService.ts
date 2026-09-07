@@ -69,7 +69,7 @@ async function fetchSegmentsRecursive(
   offset?: number,
   signal?: AbortSignal,
 ) {
-  const segments: Segment[] = await fetchSegments(lat, lng, offset)
+  const segments: Segment[] = await fetchSegments(lat, lng, offset, signal)
   results = [...results, ...segments]
   if (segments.length > 200) {
     const currentOffset = offset ? offset + 201 : 201

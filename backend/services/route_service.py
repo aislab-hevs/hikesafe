@@ -1,103 +1,180 @@
-from fastapi import HTTPException
-from sqlalchemy import select, func
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from geoalchemy2.shape import to_shape
 
-from models import Route, User, SavedRoute
+from exceptions import DatabaseException, ItemNotFoundException, ItemModificationForbiddenException
+from models import Route, User, SavedRoute, POD, Rating
+from repositories.pod import AbstractPodRepository
+from repositories.route import AbstractRouteRepository
+from schemas.route import RatingIn
 
 
 class RouteService:
-    @staticmethod
-    def get_all_routes(session: Session) -> list[Route]:
+    route_repository: AbstractRouteRepository
+    pod_repository: AbstractPodRepository
+
+    def __init__(self, route_repository: AbstractRouteRepository, pod_repository: AbstractPodRepository):
+        self.route_repository = route_repository
+        self.pod_repository = pod_repository
+
+    def get_all_routes(self) -> list[Route]:
         """
         Get all routes from the database.
-        :param session: Database session
         :return: All routes
         """
-        try:
-            return list(session.scalars(select(Route)).all())
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail='Something went wrong while retrieving routes')
+        return self.route_repository.get_all_routes()
 
-    @staticmethod
-    def get_route_by_id(route_id: int, session: Session) -> Route:
+    def get_route_by_id(self, route_id: int) -> Route:
         """
-        Get a specific route by id.
-        :param route_id: The route id
-        :param session: Database session
-        :return: The route with the specified id
+        Get a route by id from the database.
+        :param route_id: Route id
+        :return: Route
+        :raises ItemNotFoundException: If the route is not found
+        """
+        route: Route | None = self.route_repository.get_route_by_id(route_id)
+
+        if route is None:
+            raise ItemNotFoundException()
+
+        return route
+
+    def find_pods_on_route(self, route: Route) -> list[POD]:
+        """
+        Find all pods that are close to or on the route (approximately 10m).
+        :param route: Route
+        :return: List of Pods
+        """
+        line_string = to_shape(route.points)
+        return self.pod_repository.find_pods_on_line_string(line_string)
+
+    def add_route(self, route: Route) -> None:
+        """
+        Adds a route to the database.
+        :param route: Route
         """
         try:
-            route: Route | None = session.scalars(select(Route).filter_by(id=route_id)).one_or_none()
+            self.route_repository.add_route(route)
+            self.route_repository.commit()
+        except DatabaseException as exception:
+            self.route_repository.rollback()
+            raise exception
 
-            if route is None:
-                raise HTTPException(status_code=404, detail='Route not found')
+    def get_user_rating(self, route_id: int, user: User) -> Rating:
+        """
+        Get a user rating for a route.
+        :param route_id: Route id
+        :param user: User object
+        :return: User rating
+        :raises ItemNotFoundException: If the rating is not found
+        """
+        rating: Rating | None = self.route_repository.get_rating_by_user_and_route(user.id, route_id)
 
-            return route
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail='Something went wrong while retrieving the route')
+        if not rating:
+            raise ItemNotFoundException()
 
-    @staticmethod
-    def get_all_saved_routes(session: Session, user: User) -> list[SavedRoute]:
+        return rating
+
+    def add_rating(self, route_id: int, user: User, rating_in: RatingIn) -> Rating:
+        """
+        Add a rating to the database.
+        Each user can only have one rating per route.
+        :param route_id: Route id
+        :param user: User object
+        :param rating_in: Rating data
+        :return: Newly created rating
+        :raises ItemModificationForbiddenException: If the user already has a rating for the route
+        """
+        rating: Rating | None = self.route_repository.get_rating_by_user_and_route(user.id, route_id)
+
+        if rating:
+            raise ItemModificationForbiddenException()
+
+        rating: Rating = Rating(route_id=route_id, user_id=user.id, rating=rating_in.rating,
+                                comment=rating_in.comment)
+
+        try:
+            self.route_repository.add_rating(rating)
+            self.route_repository.commit()
+            return rating
+        except DatabaseException as exception:
+            self.route_repository.rollback()
+            raise exception
+
+    def update_rating(self, route_id: int, user: User, rating_in: RatingIn) -> None:
+        """
+        Updates an existing user rating.
+        :param route_id: Route id
+        :param user: User object
+        :param rating_in: Rating data
+        :raises ItemNotFoundException: If the rating is not found
+        """
+        rating: Rating = self.get_user_rating(route_id, user)
+
+        try:
+            self.route_repository.update_rating(rating.id, rating_in.rating, rating_in.comment)
+            self.route_repository.commit()
+        except DatabaseException as exception:
+            self.route_repository.rollback()
+            raise exception
+
+    def delete_rating(self, route_id: int, user: User) -> None:
+        """
+        Deletes an existing rating from the database.
+        :param route_id: Route id
+        :param user: User object
+        :raises ItemNotFoundException: If the rating is not found
+        """
+        rating: Rating = self.get_user_rating(route_id, user)
+
+        try:
+            self.route_repository.delete_rating(rating)
+            self.route_repository.commit()
+        except DatabaseException as exception:
+            self.route_repository.rollback()
+            raise exception
+
+    def get_all_saved_routes(self, user: User) -> list[SavedRoute]:
         """
         Get all saved routes for one user from the database.
-        :param session: Database session
         :param user: User object
-        :return: List of all saved routes for the speicified user
+        :return: List of all saved routes for the specified user
         """
-        try:
-            return list(session.scalars(select(SavedRoute).filter_by(user_id=user.id)).all())
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="There was an error while getting saved routes")
+        return self.route_repository.get_all_saved_routes(user.id)
 
-    @staticmethod
-    def get_saved_route_by_id(route_id: int, session: Session, user: User) -> SavedRoute | None:
-        """
-        Get a saved route by the route id for one user or null if the user did not save the route.
-        :param route_id: The route id
-        :param session: Database session
-        :param user: User object
-        :return: The saved route or null if it does not exist
-        """
-        try:
-            return session.scalars(select(SavedRoute).filter_by(route_id=route_id, user_id=user.id)).one_or_none()
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while retrieving the saved route")
-
-    @staticmethod
-    def save_route(route_id: int, session: Session, user: User):
+    def save_route(self, route_id: int, user: User) -> None:
         """
         Saves one route to the list of saved routes of a user.
-        :param route_id: The route id
-        :param session: Database session
+        If the route is already in the list of the user, the date is updated to today.
+        :param route_id: Route id
         :param user: User object
         """
-        route: Route = RouteService.get_route_by_id(route_id, session)
-        saved_route: SavedRoute | None = RouteService.get_saved_route_by_id(route_id, session, user)
+        route: Route = self.get_route_by_id(route_id)
+        saved_route: SavedRoute | None = self.route_repository.get_saved_route_by_id(route_id, user.id)
 
-        if saved_route:
-            saved_route.date = func.now()
-        else:
-            saved_route = SavedRoute(route=route, user_id=user.id)
-            session.add(saved_route)
+        try:
+            if saved_route:
+                self.route_repository.update_saved_route_date(saved_route)
+            else:
+                self.route_repository.add_saved_route(SavedRoute(route=route, user_id=user.id))
 
-        session.commit()
+            self.route_repository.commit()
+        except DatabaseException as exception:
+            self.route_repository.rollback()
+            raise exception
 
-    @staticmethod
-    def delete_saved_route(route_id: int, session: Session, user: User):
+    def delete_saved_route(self, route_id: int, user: User):
         """
         Deletes a saved route from the list of one user.
         :param route_id: Route id
-        :param session: Database session
         :param user: User object
+        :raises ItemNotFoundException: If the saved route is not found
         """
+        saved_route: SavedRoute | None = self.route_repository.get_saved_route_by_id(route_id, user.id)
+
+        if not saved_route:
+            raise ItemNotFoundException()
+
         try:
-            saved_route: SavedRoute | None = RouteService.get_saved_route_by_id(route_id, session, user)
-
-            if not saved_route:
-                raise HTTPException(status_code=404, detail="Route not found")
-
-            session.delete(saved_route)
-            session.commit()
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="There was an error while deleting route.")
+            self.route_repository.delete_saved_route(saved_route)
+            self.route_repository.commit()
+        except DatabaseException as exception:
+            self.route_repository.rollback()
+            raise exception

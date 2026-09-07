@@ -5,9 +5,10 @@ import { useImageStore } from '@/stores/useImageStore.ts'
 
 interface PodImageCarouselProps {
   pod: Pod
+  usePrivateImage?: boolean
 }
 
-const props = defineProps<PodImageCarouselProps>()
+const props = withDefaults(defineProps<PodImageCarouselProps>(), { usePrivateImage: false })
 const imageStore = useImageStore()
 
 const images = ref<{ [key: number]: string }>({})
@@ -20,7 +21,7 @@ watch(
   () => props.pod.images,
   () => {
     props.pod.images.forEach((id) => {
-      imageStore.getImage(id, true).then((image) => (images.value[id] = image))
+      imageStore.getImage(id, props.usePrivateImage).then((image) => (images.value[id] = image))
     })
   },
   { immediate: true },
@@ -38,22 +39,24 @@ function closeDialog(): void {
 </script>
 
 <template>
-  <v-carousel v-if="loaded" class="carousel" hide-delimiter-background height="100%">
-    <v-carousel-item
-      v-for="id in pod.images"
-      :key="id"
-      class="carousel-item"
-      :src="images[id]"
-      cover
-      @click="openDialog(id)"
-    />
-  </v-carousel>
-  <v-skeleton-loader v-else class="carousel" />
-  <v-dialog v-model="open" fullscreen>
-    <div class="pa-6 h-100 w-100">
-      <v-img :src="images[selectedId!]" @click="closeDialog()" />
-    </div>
-  </v-dialog>
+  <div class="carousel">
+    <v-carousel v-if="loaded" hide-delimiter-background height="100%">
+      <v-carousel-item
+        v-for="id in pod.images"
+        :key="id"
+        class="carousel-item"
+        :src="images[id]"
+        cover
+        @click="openDialog(id)"
+      />
+    </v-carousel>
+    <v-skeleton-loader v-else class="h-100" />
+    <v-dialog v-model="open" fullscreen>
+      <div class="fullscreen-image pa-6">
+        <v-img class="w-100 h-100" :src="images[selectedId!]" @click="closeDialog()" />
+      </div>
+    </v-dialog>
+  </div>
 </template>
 
 <style scoped>
@@ -64,5 +67,10 @@ function closeDialog(): void {
 
 .carousel-item:hover {
   cursor: pointer;
+}
+
+.fullscreen-image {
+  width: 100vw;
+  height: 100vh;
 }
 </style>

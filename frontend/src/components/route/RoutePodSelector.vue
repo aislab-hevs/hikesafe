@@ -34,4 +34,10 @@ const { selectedPod } = storeToRefs(routeOverviewStore)
   width: 10ch;
   text-align: center;
 }
+
+@media (max-width: 840px) {
+  .pod-selector {
+    gap: 0;
+  }
+}
 </style>

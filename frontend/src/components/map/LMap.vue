@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { markRaw, onBeforeUnmount, onMounted } from 'vue'
+import { markRaw, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import L, { type LeafletEvent } from 'leaflet'
 import { GeoSearchControl } from 'leaflet-geosearch'
 import { GeoAdminProvider, type ShowLocationEvent } from '@/lib/geo-admin-provider'
@@ -52,16 +53,18 @@ const props = withDefaults(defineProps<LMapProps>(), {
   groups: () => [],
 })
 
+const { t, locale } = useI18n()
+
 const map = markRaw<{ value?: L.Map }>({})
 const mapGroups = markRaw<{ [key: string]: L.LayerGroup }>({})
 
 onMounted(() => {
   map.value = L.map(props.mapId, {
     zoom: props.zoom,
+    layers: props.layers,
     ...(props.minZoom && { minZoom: props.minZoom }),
     ...(props.maxZoom && { maxZoom: props.maxZoom }),
     ...(props.center && { center: props.center }),
-    ...(props.layers && { layers: props.layers }),
     ...(props.maxBounds && { maxBoundsViscosity: 1 }),
     scrollWheelZoom: props.scrollWheelZoom,
     doubleClickZoom: props.doubleClickZoom,
@@ -71,34 +74,20 @@ onMounted(() => {
     mapGroups[group] = L.layerGroup().addTo(map.value!)
   })
 
-  if (props.maxBounds) {
-    map.value.setMaxBounds(props.maxBounds)
-  }
-
-  if (props.search) {
-    const searchControl: L.Control = GeoSearchControl({
-      provider: new GeoAdminProvider(),
-      style: 'bar',
-      showMarker: false,
-      showPopup: false,
-      keepResults: false,
-      autoClose: true,
-      searchLabel: 'Search',
-      zoomLevel: 13,
-    })
-
-    map.value.addControl(searchControl)
-  }
+  if (props.maxBounds) map.value.setMaxBounds(props.maxBounds)
+  if (props.search) addSearchControl(map.value)
 
   if (props.scale) {
     L.control.scale({ imperial: false, maxWidth: 200, position: 'topright' }).addTo(map.value)
   }
 
+  const findLayer = (id: string) => props.layers.find((layer) => layer.options.id == id)
+
   L.control
     .layers({
-      OpenStreetMap: MapLayers.getOpenStreetMap(),
-      OpenTopoMap: MapLayers.getOpenTopoMap(),
-      SwissTopo: MapLayers.getSwissTopo(),
+      OpenStreetMap: findLayer(MapLayers.OpenStreetMapId) ?? MapLayers.getOpenStreetMap(),
+      OpenTopoMap: findLayer(MapLayers.OpenTopoMapId) ?? MapLayers.getOpenTopoMap(),
+      SwissTopo: findLayer(MapLayers.SwissTopoId) ?? MapLayers.getSwissTopo(),
     })
     .addTo(map.value)
 
@@ -106,7 +95,26 @@ onMounted(() => {
   emit('ready', map.value)
 })
 
-onBeforeUnmount(() => emit('removed', map.value))
+function addSearchControl(map: L.Map) {
+  const searchControl: L.Control = GeoSearchControl({
+    provider: new GeoAdminProvider(),
+    style: 'bar',
+    showMarker: false,
+    showPopup: false,
+    keepResults: false,
+    autoClose: true,
+    searchLabel: t('general.search'),
+    zoomLevel: 13,
+  })
+  map.addControl(searchControl)
+
+  watch(locale, () => {
+    const input = map
+      .getContainer()
+      .querySelector<HTMLInputElement>('.leaflet-control-geosearch.leaflet-geosearch-bar input')
+    if (input) input.placeholder = t('general.search')
+  })
+}
 
 function addEvents(): void {
   // Propagate leaflet events to Vue events.
@@ -137,6 +145,7 @@ function getGroup(name: string): L.LayerGroup | undefined {
 }
 
 onBeforeUnmount(() => {
+  emit('removed', map.value)
   map.value?.off()
   map.value?.remove()
 })

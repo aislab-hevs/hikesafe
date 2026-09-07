@@ -1,66 +1,62 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
-import { mdiFilter, mdiFormatListBulleted, mdiMap } from '@mdi/js'
+import { onUnmounted } from 'vue'
+import { useDisplay } from 'vuetify'
 import { useRouteStore } from '@/stores/useRouteStore.ts'
-import RouteFilter from '@/components/home/RouteFilter.vue'
+import HomeMobileOverlay from '@/components/home/HomeMobileOverlay.vue'
+import RouteMap from '@/components/map/RouteMap.vue'
 import RouteList from '@/components/home/RouteList.vue'
-import RouteMap from '@/components/home/RouteMap.vue'
+import RouteFilters from '@/components/home/filters/RouteFilters.vue'
 
 const routeStore = useRouteStore()
-routeStore.clearFilter()
+const { mdAndUp } = useDisplay()
 
-const topbarRef = useTemplateRef<HTMLDivElement>('topbarRef')
-const showMap = ref<boolean>(true)
+routeStore.clearFilter()
+routeStore.loadRoutes()
+
+onUnmounted(() => routeStore.setSelectedRoute(null))
 </script>
 
 <template>
-  <div class="d-flex flex-grow-1 ma-3 ga-3">
-    <RouteFilter class="content-height" />
-    <v-card elevation="2" class="top-bar flex-grow-1 content-height">
-      <div ref="topbarRef" class="d-flex justify-space-between align-center mr-3 mb-2">
-        <div class="d-flex ga-3">
-          <v-btn color="#6c757d" :prepend-icon="mdiFilter" @click="routeStore.toggleFilters()">
-            {{ $t('general.filter') }}
-          </v-btn>
-          <v-btn
-            color="#6c757d"
-            :prepend-icon="showMap ? mdiFormatListBulleted : mdiMap"
-            @click="showMap = !showMap"
-          >
-            {{ $t(showMap ? 'general.list' : 'general.map') }}
-          </v-btn>
-        </div>
-        <strong>{{ $t('home.results', { count: routeStore.filteredRoutes.length }) }}</strong>
+  <template v-if="mdAndUp">
+    <div class="home-page d-flex flex-column ma-3 ga-3">
+      <RouteFilters />
+      <div class="content-row d-flex flex-1-1-0 ga-3">
+        <RouteList class="w-25" />
+        <v-card elevation="2" class="pa-2 flex-grow-1">
+          <RouteMap class="h-100 w-100 map" />
+        </v-card>
       </div>
-      <div
-        v-if="topbarRef"
-        :style="{ height: `calc(100% - ${topbarRef.offsetHeight}px - 8px)` }"
-        :class="{ 'overflow-y-scroll': !showMap }"
-      >
-        <RouteMap v-if="showMap" class="map" />
-        <RouteList v-else />
-      </div>
-    </v-card>
-  </div>
+    </div>
+  </template>
+  <template v-else>
+    <div class="h-100 w-100 position-relative">
+      <RouteMap class="mobile-map" />
+      <HomeMobileOverlay />
+    </div>
+  </template>
 </template>
 
 <style scoped>
 .map {
-  height: 100%;
-  width: 100%;
   border-radius: 5px;
 }
 
-.top-bar {
-  padding: 8px;
+:global(.mobile-map .leaflet-top) {
+  margin-top: 104px;
+  margin-left: 8px;
+  margin-right: 8px;
 }
 
-.content-height {
-  height: calc(100vh - 64px - 24px);
+:global(.mobile-map .leaflet-bottom) {
+  margin-bottom: 52px;
 }
 
-button {
-  padding-top: 4px;
-  padding-bottom: 4px;
+.home-page {
+  /* -24px is the content margin */
+  height: calc(100dvh - 24px - var(--v-layout-top, 0px));
+}
+
+.content-row {
+  min-height: 0;
 }
 </style>

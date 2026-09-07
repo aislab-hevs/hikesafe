@@ -3,10 +3,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { defineStore } from 'pinia'
 import { AxiosError } from 'axios'
-import type { Pod, Route } from '@/types/api-types'
+import type { Pod, Rating, Route } from '@/types/api-types'
 import useSnackbar from '@/composables/useSnackbar.ts'
 import HikeSafeService from '@/service/HikeSafeService.ts'
 import { useImageStore } from '@/stores/useImageStore.ts'
+import KeycloakService from '@/service/KeycloakService.ts'
 
 export const useRouteOverviewStore = defineStore('routeOverview', () => {
   const loading = ref<boolean>(true)
@@ -36,8 +37,13 @@ export const useRouteOverviewStore = defineStore('routeOverview', () => {
     )
   })
 
+  const rating = computed<number | undefined>(() => {
+    if (!route.value?.ratings) return undefined
+    return route.value.ratings.reduce((sum, r) => sum + r.rating, 0) / route.value.ratings.length
+  })
+
   const router = useRouter()
-  const { sendErrorMessage } = useSnackbar()
+  const { sendMessage, sendErrorMessage } = useSnackbar()
   const { t } = useI18n()
   const imageStore = useImageStore()
 
@@ -180,6 +186,95 @@ export const useRouteOverviewStore = defineStore('routeOverview', () => {
     return pod
   }
 
+  /**
+   * Get the index of the rating of the current user and route.
+   * If no route is loaded, no user is logged in or if the user has not saved a rating for the
+   * route, -1 is returned.
+   * @returns {number} Index of the rating or -1
+   */
+  function getUserRatingIndex(): number {
+    const userId: number | undefined = KeycloakService.user.value?.id
+    if (!userId || !route.value) return -1
+    return route.value.ratings?.findIndex((rating) => rating.userId == userId) ?? -1
+  }
+
+  /**
+   * Get the rating of the current user and route.
+   * If no route is loaded, no user is logged in or if the user has not saved a rating for the
+   * route, null is returned.
+   * @returns {Rating | null} User rating or null
+   */
+  function getUserRating(): Rating | null {
+    const index: number = getUserRatingIndex()
+    if (index === -1) return null
+    return route.value!.ratings![index]!
+  }
+
+  /**
+   * Saves a rating to the backend and updates the list of ratings.
+   * Only one rating per user and route is possible, if the user has already written a rating, the
+   * method `updateRating` should be used.
+   * @param rating Rating from 1 to 5
+   * @param comment Optional comment
+   */
+  async function addRating(rating: number, comment: string | null): Promise<void> {
+    if (!route.value) return
+
+    try {
+      const userRating = await HikeSafeService.addRating(route.value.id, rating, comment || null)
+
+      const updatedRatings = [...(route.value.ratings ?? [])]
+      updatedRatings.push(userRating)
+      route.value.ratings = updatedRatings
+
+      sendMessage(t('routeOverview.rating.submitSuccess'))
+    } catch {
+      sendErrorMessage(t('general.somethingWentWrong'))
+    }
+  }
+
+  /**
+   * Updates the current user rating in the backend and the list of ratings.
+   * If the user does not have a rating yet, the method `addRating` should be used.
+   * @param rating Rating from 1 to 5
+   * @param comment Optional comment
+   */
+  async function updateRating(rating: number, comment: string | null): Promise<void> {
+    if (!route.value) return
+
+    try {
+      await HikeSafeService.updateRating(route.value.id, rating, comment || null)
+      const index: number = getUserRatingIndex()
+
+      route.value.ratings![index]!.rating = rating
+      route.value.ratings![index]!.comment = comment
+
+      sendMessage(t('routeOverview.rating.updateSuccess'))
+    } catch {
+      sendErrorMessage(t('general.somethingWentWrong'))
+    }
+  }
+
+  /**
+   * Deletes the current user rating in the backend and the list of ratings.
+   */
+  async function deleteRating(): Promise<void> {
+    if (!route.value) return
+
+    try {
+      await HikeSafeService.deleteRating(route.value.id)
+      const index: number = getUserRatingIndex()
+
+      const updatedRatings = [...(route.value.ratings ?? [])]
+      updatedRatings.splice(index, 1)
+      route.value.ratings = updatedRatings.length ? updatedRatings : undefined
+
+      sendMessage(t('routeOverview.rating.deleteSuccess'))
+    } catch {
+      sendErrorMessage(t('general.somethingWentWrong'))
+    }
+  }
+
   function $reset(): void {
     loading.value = true
     isIdInvalid.value = false
@@ -200,6 +295,7 @@ export const useRouteOverviewStore = defineStore('routeOverview', () => {
     route,
     selectedPod,
     filteredPods,
+    rating,
     images,
     currentImage,
     technicalLevelFilter,
@@ -210,6 +306,11 @@ export const useRouteOverviewStore = defineStore('routeOverview', () => {
     previousPod,
     setSelectedPod,
     setSelectedPodById,
+    getUserRatingIndex,
+    getUserRating,
+    addRating,
+    updateRating,
+    deleteRating,
     $reset,
   }
 })

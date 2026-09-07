@@ -5,7 +5,7 @@ import { useLayout } from 'vuetify/framework'
 import { useImportStore } from '@/stores/useImportStore.ts'
 import GpxDropZone from '@/components/import/GpxDropZone.vue'
 import LMap from '@/components/map/LMap.vue'
-import PodDialog from '@/components/pod/PodDialog.vue'
+import PodDialog from '@/components/pod/dialog/PodDialog.vue'
 import RouteForm from '@/components/import/RouteForm.vue'
 
 const mapRef = useTemplateRef<InstanceType<typeof LMap>>('mapRef')

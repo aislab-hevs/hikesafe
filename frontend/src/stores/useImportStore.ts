@@ -52,7 +52,7 @@ export const useImportStore = defineStore('import', () => {
     technicalLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.TechnicalLevels },
     riskLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.RiskLevels },
     physicalLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.PhysicalLevels },
-    irregularLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.IrregularityLevels },
+    irregularLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.IrregularLevel },
     instabilityLevel: {
       ref: ref<number>(0),
       type: 'select',
@@ -66,14 +66,14 @@ export const useImportStore = defineStore('import', () => {
     obstacleHeightLevel: {
       ref: ref<number>(0),
       type: 'select',
-      items: RouteChoices.ObstacleHeights,
+      items: RouteChoices.ObstacleHeightLevels,
     },
     longitudinalGradientLevel: {
       ref: ref<number>(0),
       type: 'select',
       items: RouteChoices.LongitudinalGradientLevels,
     },
-    widthLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.WidthSizes },
+    widthLevel: { ref: ref<number>(0), type: 'select', items: RouteChoices.WidthLevels },
     heightGain: { ref: ref<number>(0), type: 'number', suffix: 'm' },
     heightLoss: { ref: ref<number>(0), type: 'number', suffix: 'm' },
     duration: { ref: ref<number>(0), type: 'number', suffix: 'min' },

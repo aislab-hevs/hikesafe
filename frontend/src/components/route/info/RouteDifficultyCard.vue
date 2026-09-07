@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { mdiAlert, mdiAlertOctagon, mdiGauge, mdiWalk } from '@mdi/js'
 import type { Route } from '@/types/api-types'
-import H4Title from '@/components/general/titles/H4Title.vue'
 import KpiLevelCard from '@/components/general/kpi/KpiLevelCard.vue'
+import RouteInfoCardTitle from '@/components/route/RouteInfoCardTitle.vue'
 
 interface RouteDifficultyCardProps {
   route: Route | null
@@ -26,11 +26,8 @@ const cardData = computed<KpiCardData[]>(() => [
 
 <template>
   <v-card class="pa-3 h-100 d-flex flex-column ga-3">
-    <div class="d-flex ga-2 align-center">
-      <v-icon :icon="mdiGauge" color="primary" />
-      <H4Title>{{ $t('general.difficulty') }}</H4Title>
-    </div>
-    <div class="d-flex flex-row flex-grow-1 ga-3">
+    <RouteInfoCardTitle :title="$t('general.difficulty')" :icon="mdiGauge" />
+    <div class="d-flex flex-grow-1 ga-3 card-container">
       <template v-if="!route">
         <v-skeleton-loader v-for="index in cardData.length" :key="index" class="flex-1-1-0" />
       </template>
@@ -48,4 +45,11 @@ const cardData = computed<KpiCardData[]>(() => [
   </v-card>
 </template>
 
-<style scoped></style>
+<style scoped>
+@media (max-width: 840px) {
+  .card-container {
+    flex-direction: column;
+    height: 400px;
+  }
+}
+</style>

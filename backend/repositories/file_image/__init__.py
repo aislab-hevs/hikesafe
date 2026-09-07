@@ -1,0 +1,2 @@
+from .abstract_file_image_repository import AbstractFileImageRepository
+from .file_image_repository import FileImageRepository

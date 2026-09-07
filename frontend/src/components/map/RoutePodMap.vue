@@ -6,7 +6,7 @@ import MapMarkers from '@/lib/map/map-markers.ts'
 import MapUtils from '@/lib/map/map-utils.ts'
 import type { LMapExpose } from '@/components/map/LMap.vue'
 import PodPopup from '@/components/pod/PodPopup.vue'
-import PodDialog from '@/components/pod/PodDialog.vue'
+import PodDialog from '@/components/pod/dialog/PodDialog.vue'
 import MarkerPopupMap, { type MarkerPopupMapModel } from '@/components/map/MarkerPopupMap.vue'
 
 interface RoutePodMapProps {
@@ -17,6 +17,12 @@ interface RoutePodMapProps {
   usePrivateImage?: boolean
   loading?: boolean
   routeMarkers?: boolean
+  showPodDialogNavigationButtons?: boolean
+}
+
+interface RoutePodMapEmits {
+  next: []
+  previous: []
 }
 
 const props = withDefaults(defineProps<RoutePodMapProps>(), {
@@ -26,8 +32,9 @@ const props = withDefaults(defineProps<RoutePodMapProps>(), {
   groups: () => [],
   usePrivateImage: false,
   routeMarkers: false,
+  showPodDialogNavigationButtons: false,
 })
-
+defineEmits<RoutePodMapEmits>()
 const selectedPod = defineModel<Pod | null>()
 
 const mapRef = useTemplateRef<InstanceType<typeof MarkerPopupMap>>('mapRef')
@@ -38,7 +45,7 @@ const markers = computed<{ marker: L.Marker; value: any }[]>(() =>
   props.pods.map((pod: Pod) => {
     const level = pod?.technicalLevel
     const marker = L.marker(L.latLng(pod.location.lat, pod.location.lng), {
-      icon: MapMarkers.pod(level - 1),
+      icon: MapMarkers.pod(level),
     })
 
     return { marker, value: pod }
@@ -110,7 +117,15 @@ defineExpose<LMapExpose>({
     class="map"
   >
     <template #default>
-      <PodDialog v-model="open" :pod="selectedPod" :usePrivateImage />
+      <PodDialog
+        v-model="open"
+        :pod="selectedPod"
+        :usePrivateImage
+        :show-navigation-buttons="showPodDialogNavigationButtons"
+        :all-pods="pods"
+        @next="$emit('next')"
+        @previous="$emit('previous')"
+      />
     </template>
     <template #popup>
       <PodPopup :pod="selectedPod" :usePrivateImage @click="() => (open = true)" />

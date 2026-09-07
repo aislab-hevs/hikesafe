@@ -15,7 +15,7 @@ import { useMissionStore } from '@/stores/useMissionStore.ts'
 import H3Title from '@/components/general/titles/H3Title.vue'
 import KpiLevelCard from '@/components/general/kpi/KpiLevelCard.vue'
 import PodEditor from '@/components/pod/editor/PodEditor.vue'
-import PodDialog from '@/components/pod/PodDialog.vue'
+import PodDialog from '@/components/pod/dialog/PodDialog.vue'
 import PodStatusChip from '@/components/pod/PodStatusChip.vue'
 
 const model = defineModel<Pod | null>({ default: null })

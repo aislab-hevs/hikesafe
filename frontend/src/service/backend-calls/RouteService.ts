@@ -1,4 +1,4 @@
-import type { Route, SavedRoute } from '@/types/api-types'
+import type { Rating, Route, SavedRoute } from '@/types/api-types'
 import HikeSafeInstance from '@/service/backend-calls/instances/ProtectedInstance.ts'
 import PublicHikeSafeInstance from '@/service/backend-calls/instances/PublicInstance.ts'
 
@@ -25,12 +25,32 @@ async function deleteSavedRoute(routeId: number): Promise<void> {
   await HikeSafeInstance.delete(`routes/save/${routeId}/`)
 }
 
+async function addRating(routeId: number, rating: number, comment: string | null): Promise<Rating> {
+  const response = await HikeSafeInstance.post(`routes/rating/${routeId}/`, { rating, comment })
+  return response.data
+}
+
+async function updateRating(
+  routeId: number,
+  rating: number,
+  comment: string | null,
+): Promise<void> {
+  await HikeSafeInstance.put(`routes/rating/${routeId}/`, { rating, comment })
+}
+
+async function deleteRating(routeId: number): Promise<void> {
+  await HikeSafeInstance.delete(`routes/rating/${routeId}/`)
+}
+
 const RouteService = {
   getAllRoutes,
   getRoute,
   getSavedRoutes,
   saveRoute,
   deleteSavedRoute,
+  addRating,
+  updateRating,
+  deleteRating,
 }
 
 export default RouteService

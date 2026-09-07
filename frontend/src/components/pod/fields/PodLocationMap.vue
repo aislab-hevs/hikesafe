@@ -23,7 +23,7 @@ watch([() => model.value?.location, ready], () => {
   group.clearLayers()
 
   const marker: L.Marker = L.marker(L.latLng(model.value.location.lat, model.value.location.lng), {
-    icon: MapMarkers.pod(model.value.technicalLevel - 1),
+    icon: MapMarkers.pod(model.value.technicalLevel),
     draggable: true,
   })
 

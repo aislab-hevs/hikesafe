@@ -75,6 +75,9 @@ function setHighlightedLocation(): void {
     :loading
     :groups="['highlight', 'hitbox']"
     route-markers
+    show-pod-dialog-navigation-buttons
+    @next="routeOverviewStore.nextPod()"
+    @previous="routeOverviewStore.previousPod()"
   />
 </template>
 

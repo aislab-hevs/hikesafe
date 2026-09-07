@@ -29,7 +29,7 @@ export type PodFeature =
   | 'hasIcyPassage'
   | 'hasStream'
 
-interface PodChoice {
+export interface PodChoice {
   value: number
   key: string
 }

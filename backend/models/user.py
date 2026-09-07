@@ -1,5 +1,5 @@
-from sqlalchemy import Integer, String, ForeignKey, Enum
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Integer, String, Enum
+from sqlalchemy.orm import Mapped, mapped_column
 
 from configuration.database import Base
 from schemas.user import Role
@@ -23,5 +23,5 @@ class User(Base):
             'firstname': self.firstname,
             'lastname': self.lastname,
             'email': self.email,
-            'role_id': self.role.value,
+            'role': self.role.value,
         }

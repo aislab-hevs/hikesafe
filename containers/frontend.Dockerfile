@@ -1,4 +1,4 @@
-FROM node:22.23.1 as build
+FROM node:22.23.1 AS build
 WORKDIR /app
 
 COPY /frontend/package.json package.json

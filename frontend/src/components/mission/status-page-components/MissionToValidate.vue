@@ -36,7 +36,7 @@ watch(
     <div class="w-100 d-flex flex-column ga-3">
       <v-card class="pa-3 flex-grow-1 h-50">
         <RoutePodMap
-          v-model="selectedPod"
+          :model-value="selectedPod"
           :pods="mission?.pods ?? []"
           :segments="mission?.segments ?? []"
           use-private-image

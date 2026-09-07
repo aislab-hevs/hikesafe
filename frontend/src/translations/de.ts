@@ -21,6 +21,9 @@ const de = {
     confirm: 'Bestätigen',
     save: 'Speichern',
     close: 'Schliessen',
+    edit: 'Bearbeiten',
+    delete: 'Löschen',
+    clear: 'Zurücksetzen',
     download: 'Herunterladen',
     downloadItem: '{item} herunterladen',
     date: 'Datum',
@@ -32,12 +35,14 @@ const de = {
     owner: 'Besitzer',
     difficulty: 'Schwierigkeitsgrad',
     reset: 'Zurücksetzten',
+    search: 'Suche',
   },
   sidebar: {
     home: 'Startseite',
     missions: 'Missionen',
     pods: 'PODs',
     import: 'Import',
+    users: 'Benutzerverwaltung',
   },
   fieldNames: {
     name: 'Name',
@@ -92,6 +97,13 @@ const de = {
     requestedChanges: 'Änderungen beantragt',
     rejected: 'Abgelehnt',
   },
+  role: {
+    user: 'Benutzer',
+    admin: 'Admin',
+    beginner: 'Beginner',
+    advanced: 'Fortgeschritten',
+    expert: 'Experte',
+  },
   routeChoices: {
     technicalLevel: {
       easy: 'Einfach',
@@ -107,7 +119,7 @@ const de = {
       high: 'Schwierig',
       veryHigh: 'Sehr schwierig',
     },
-    irregularityLevel: {
+    irregularLevel: {
       regular: 'Eben',
       fairlyRegular: 'Leicht uneben',
       irregular: 'Uneben',
@@ -125,7 +137,7 @@ const de = {
       slippery: 'Rutschig',
       verySlippery: 'Sehr rutschig',
     },
-    obstacleHeight: {
+    obstacleHeightLevel: {
       level1: '< 10 cm',
       level2: '10-20 cm',
       level3: '21-50 cm',
@@ -139,7 +151,7 @@ const de = {
       level4: '31-40° or 59-83%',
       level5: '> 40° or > 83%',
     },
-    widthSize: {
+    widthLevel: {
       size1: '> 200 cm',
       size2: '121-200 cm',
       size3: '81-120 cm',
@@ -191,6 +203,26 @@ const de = {
         'Oft vereiste Stelle, auch im Sommerhalbjahr (v. a. bei Exposition NW - N - E)',
       hasStream: 'Oft hochgehender Bach am Nachmittag ohne Brücke',
     },
+    featureShort: {
+      isNarrow: 'Schmaler Weg',
+      hasSteepTransversalIncline: 'Starke Querneigung',
+      hasHandHelp: 'Hilfen für die Hände',
+      isForestPath: 'Waldweg',
+      isRidge: 'Krete',
+      hasUpstreamObstacle: 'Bergseitiges Hindernis',
+      isSlopeTowardsFall: 'Weg zur Absturzstelle geneigt',
+      isPoorlyMarked: 'Unklarer Wegrand',
+      hasSpecialImpactSituation: 'Besondere Aufprallsituation',
+      probableImpact: 'Aufprall bei Sturz wahrscheinlich',
+      hasSafetyGuardrail: 'Geländer',
+      hasRopes: 'Fixierte Seile / Ketten',
+      hasBridges: 'Hängebrücke',
+      isVertigo: 'Schwindelerregende Stellen',
+      hasStairs: 'Treppen / Gitterrost',
+      hasLadders: 'Leitern',
+      hasIcyPassage: 'Vereiste Stellen',
+      hasStream: 'Bachüberquerung',
+    },
     dimensions: {
       technicalDimensions: 'Dimension Technik',
       otherFactorsTechnical: 'Weitere Faktoren (Technik)',
@@ -239,6 +271,38 @@ const de = {
     routeProfile: 'Höhenprofil der Route',
     difficultLocations: 'Schwierigsten Orte',
     filterPods: 'PODs filtern',
+    rating: {
+      name: {
+        rating1: 'Schlecht',
+        rating2: 'Genügend',
+        rating3: 'Gut',
+        rating4: 'Sehr gut',
+        rating5: 'Exzellent',
+      },
+      reviews: 'Bewertungen',
+      reviewsCount: 'Keine Bewertungen | {count} Bewertung | {count} Bewertungen',
+      basedOnReviews:
+        'Keine Bewertungen | Basierend auf einer Bewertung | Basierend auf {count} Bewertungen',
+      reviewsFromOthers:
+        'Keine Bewertungen von anderen Personen | Eine Bewertung einer anderen Person | {count} Bewertungen anderer Wanderer',
+      offlineTitle: 'Route schon gewandert?',
+      offlineSubtitle: 'Logge dich ein um deine Erfahrungen mit anderen zu teilen.',
+      newest: 'Neuste',
+      highest: 'Höchste',
+      lowest: 'Niedrigste',
+      noReviewsYet: 'Keine Bewertungen bis jetzt',
+      firstToRate:
+        'Sei die erste Person die diese Route bewertet und hilf anderen Wanderern sie besser einzuschätzen.',
+      rateThisRoute: 'Bewerte diese Route',
+      commentPlaceholder: 'Teile die Routenbedingungen, Schwierigkeit und Tipps... (optional)',
+      commentSubtitle:
+        'Kommentar optional · {count}/1000 · Du kannst deine Bewertung jederzeit bearbeiten',
+      submitReview: 'Bewertung abschicken',
+      updateReview: 'Bewertung aktualisieren',
+      submitSuccess: 'Bewertung wurde erfolgreich abgeschickt.',
+      updateSuccess: 'Bewertung wurde erfolgreich aktualisiert.',
+      deleteSuccess: 'Bewertung wurde erfolgreich gelöscht.',
+    },
     featureShort: {
       available: {
         hasLadders: 'Hat einige Leitern',
@@ -307,6 +371,16 @@ const de = {
     podUpdated: 'POD erfolgreich aktualisiert',
     podDeleted: 'POD erfolgreich gelöscht',
   },
+  podDialog: {
+    general: 'Generelles',
+    technical: 'Technik',
+    danger: 'Gefahr',
+    other: 'Anderes',
+    created: 'Erstellt',
+    modified: 'Modifiziert',
+    images: 'Bilder',
+    numberOfImages: 'Keine Dateien | {count} Datei | {count} Dateien',
+  },
   podList: {
     podList: 'POD Liste',
     selectAll: 'Alle auswählen',
@@ -317,12 +391,28 @@ const de = {
     iconColoringByPhysical: 'Nach dem physischen Level',
     iconColoringByTechnical: 'Nach dem technischen Level',
     iconColoringByRisk: 'Nach dem Risiko',
-    physicalLevelTooltip: 'Physisches Level: {level} - {key}',
-    technicalLevelTooltip: 'Technisches Level: {level} - {key}',
-    riskLevelTooltip: 'Risiko Level: {level} - {key}',
+    openRoute: 'Route öffnen',
+    errorLoadingRoutes: 'Beim Laden der Routen ist etwas schief gelaufen',
+    showList: 'Liste anzeigen',
+    filters: {
+      searchRoutes: 'Routen suchen',
+      technical: 'Technik',
+      risk: 'Risiko',
+      physical: 'Physisch',
+      exclude: 'Ausschluss',
+      clearAll: 'Alle zurücksetzten',
+      routesMatch: 'Keine Routen gefunden | Eine Route gefunden | {count} Routen gefunden',
+      any: 'Beliebig',
+    },
+    sort: {
+      sort: 'Sortierung',
+      topRated: 'Bestenbewertete',
+      mostReviewed: 'Meistbewertete',
+      shortest: 'Kürzeste',
+      name: 'Name',
+    },
     filterTitles: {
       technicalLevel: '1 Globales technisches Level',
-      technicalLevelDetails: 'Detailliertes technisches Level',
       irregularLevel: '1.1 Wegunebenheit',
       instabilityLevel: '1.2 Instabilität der Wegoberfläche',
       slipperinessLevel: '1.3 Rutschigkeit der Oberfläche',
@@ -332,6 +422,7 @@ const de = {
 
       riskLevel: '2 Risiko Level',
 
+      physicalLevel: '3 Physisches Level',
       heightGain: '3.1 Höhengewinnung',
       heightLoss: '3.2 Höhenverlust',
       duration: '3.3 Dauer',
@@ -350,6 +441,13 @@ const de = {
     deleteRoute: 'Route löschen',
     deleteRouteError: 'Beim löschen der Route ist etwas schief gelaufen.',
     sendFeedback: 'Feedback senden',
+  },
+  userManagement: {
+    title: 'Benutzerverwaltung',
+    firstname: 'Vorname',
+    lastname: 'Nachname',
+    email: 'Email',
+    role: 'Rolle',
   },
 }
 

@@ -4,10 +4,10 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { mdiAccount } from '@mdi/js'
 import KeycloakService from '@/service/KeycloakService.ts'
+import useColorHash from '@/composables/useColorHash.ts'
 
 const router = useRouter()
 const { t } = useI18n()
-
 const items = computed<{ title: string; click: () => void }[]>(() => {
   if (KeycloakService.isLoggedIn.value) {
     return [
@@ -26,6 +26,8 @@ const userInitials = computed<string>(() => {
   }
   return ''
 })
+
+const { color, colorDark } = useColorHash(() => userInitials.value)
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const userInitials = computed<string>(() => {
       <v-avatar
         id="avatar"
         v-bind="props"
-        :class="isHovering ? `bg-secondary-darken-1` : 'bg-secondary'"
+        :color="isHovering ? colorDark : color"
         :text="userInitials"
         :icon="KeycloakService.isLoggedIn.value ? '' : mdiAccount"
       />

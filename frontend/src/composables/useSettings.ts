@@ -32,7 +32,7 @@ export const Settings: SettingsType = {
 function getLocalStorageKey(global: boolean): string {
   if (global) return 'settings'
   const userInfo = KeycloakService.getUserInfo()
-  return userInfo.id ?? 'undefined'
+  return userInfo.uuid ?? 'undefined'
 }
 
 export function readLocalStorage(

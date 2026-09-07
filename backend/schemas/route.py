@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Callable
 
 from pydantic import BaseModel, field_validator
 
@@ -7,17 +7,18 @@ from models import Route
 from schemas.pod import PodSchemaOut
 
 
-def build_int_limiter(max_value):
+def build_int_limiter(min_value: int, max_value: int) -> Callable[[int], int]:
     def int_limiter(value: int) -> int:
-        assert max_value >= value >= 0, f'Value must be between 0 and {max_value}'
+        assert max_value >= value >= min_value, f'Value must be between {min_value} and {max_value}'
         return value
 
     return int_limiter
 
 
-max_2_limiter = build_int_limiter(2)
-max_4_limiter = build_int_limiter(4)
-max_5_limiter = build_int_limiter(5)
+limiter_0_to_2 = build_int_limiter(0, 2)
+limiter_0_to_4 = build_int_limiter(0, 4)
+limiter_0_to_5 = build_int_limiter(0, 5)
+limiter_1_to_5 = build_int_limiter(1, 5)
 
 
 def empty_string_validator(value: str) -> str:
@@ -35,6 +36,20 @@ class RouteFeatures(BaseModel):
     has_bridges: bool
     has_stairs: bool
     is_vertigo: bool
+
+
+class RatingIn(BaseModel):
+    rating: int
+    comment: str | None
+
+    _rating_validator = field_validator('rating')(limiter_1_to_5)
+
+
+class RatingOut(RatingIn):
+    id: int
+    date: datetime
+    user: str
+    user_id: int
 
 
 class RouteSchemaBase(BaseModel):
@@ -60,16 +75,16 @@ class RouteSchemaBase(BaseModel):
 
     _name_validator = field_validator('name')(empty_string_validator)
 
-    _type_validator = field_validator('type')(max_2_limiter)
-    _technical_level_validator = field_validator('technical_level')(max_5_limiter)
-    _risk_level_validator = field_validator('risk_level')(max_5_limiter)
-    _physical_level_validator = field_validator('physical_level')(max_5_limiter)
-    _irregular_level_validator = field_validator('irregular_level')(max_4_limiter)
-    _instability_level_validator = field_validator('instability_level')(max_4_limiter)
-    _slipperiness_level_validator = field_validator('slipperiness_level')(max_4_limiter)
-    _obstacle_height_level_validator = field_validator('obstacle_height_level')(max_5_limiter)
-    _longitudinal_gradient_level_validator = field_validator('longitudinal_gradient_level')(max_5_limiter)
-    _width_level_validator = field_validator('width_level')(max_5_limiter)
+    _type_validator = field_validator('type')(limiter_0_to_2)
+    _technical_level_validator = field_validator('technical_level')(limiter_0_to_5)
+    _risk_level_validator = field_validator('risk_level')(limiter_0_to_5)
+    _physical_level_validator = field_validator('physical_level')(limiter_0_to_5)
+    _irregular_level_validator = field_validator('irregular_level')(limiter_0_to_4)
+    _instability_level_validator = field_validator('instability_level')(limiter_0_to_4)
+    _slipperiness_level_validator = field_validator('slipperiness_level')(limiter_0_to_4)
+    _obstacle_height_level_validator = field_validator('obstacle_height_level')(limiter_0_to_5)
+    _longitudinal_gradient_level_validator = field_validator('longitudinal_gradient_level')(limiter_0_to_5)
+    _width_level_validator = field_validator('width_level')(limiter_0_to_5)
 
 
 class RouteSchemaIn(RouteSchemaBase):
@@ -101,10 +116,15 @@ class RouteSchemaOut(RouteSchemaBase):
     has_stairs: bool
     is_vertigo: bool
 
+    rating: float | None
+    number_of_ratings: int
+    ratings: Optional[list[RatingOut]] = None
+
     points: Optional[list[Coordinate]] = None
     start: Optional[Coordinate] = None
     pods: Optional[list[PodSchemaOut]] = None
 
 
-class SavedRouteSchema(RouteSchemaOut):
+class SavedRouteSchema(BaseModel):
     date: datetime
+    route: RouteSchemaOut

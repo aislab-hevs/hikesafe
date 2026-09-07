@@ -5,7 +5,6 @@ import L from 'leaflet'
 import { mdiAdjust, mdiSync } from '@mdi/js'
 import type { Coordinates, Segment } from '@/types/api-types'
 import SwissTopoService from '@/service/SwissTopoService.ts'
-import MapLayers from '@/lib/map/map-layers.ts'
 import { useSegmentStore } from '@/stores/useSegmentStore.ts'
 import { useMissionStore } from '@/stores/useMissionStore.ts'
 import LMap from '@/components/map/LMap.vue'
@@ -23,8 +22,6 @@ const center = reactive<Coordinates>({ lat: 46.198526, lng: 7.3824137 })
 
 const fetchingSegments = ref<boolean>(false)
 const segments = ref<Segment[]>([])
-
-const layer: L.TileLayer = MapLayers.getSwissTopo()
 
 const missionStore = useMissionStore()
 const segmentStore = useSegmentStore()
@@ -119,7 +116,6 @@ function clearLoadingCircle(group: L.LayerGroup): void {
 <template>
   <LMap
     ref="mapRef"
-    :layers="[layer]"
     :groups="['polyline', 'loading']"
     class="map"
     search

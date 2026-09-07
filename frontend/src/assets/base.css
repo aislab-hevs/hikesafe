@@ -31,10 +31,37 @@
   background-color: white;
 }
 
-button.show-more-button svg {
+button.show-more-button > .v-btn__append svg {
   transition: transform 250ms ease-in-out;
 }
 
-button.show-more-button.expanded svg {
+button.show-more-button.expanded > .v-btn__append svg {
   transform: rotate(180deg);
+}
+
+.v-btn.v-btn--disabled {
+  opacity: 1;
+  color: rgba(var(--v-theme-on-surface), 0.38) !important;
+}
+
+.v-btn.v-btn--disabled.v-btn--variant-flat,
+.v-btn.v-btn--disabled.v-btn--variant-elevated,
+.v-btn.v-btn--disabled.v-btn--variant-tonal {
+  background-color: rgba(var(--v-theme-on-surface), 0.12) !important;
+}
+
+.v-btn.v-btn--disabled.v-btn--variant-outlined {
+  border-color: rgba(var(--v-theme-on-surface), 0.12);
+}
+
+.data-table-header:hover {
+  color: rgb(var(--v-theme-secondary)) !important;
+}
+
+.no-margin-loader .v-skeleton-loader__bone {
+  margin: 0;
+}
+
+.leaflet-popup-content {
+  margin: 12px !important;
 }

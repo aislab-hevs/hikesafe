@@ -4,9 +4,9 @@ import { storeToRefs } from 'pinia'
 import { mdiMap } from '@mdi/js'
 import type { Coordinates, Pod } from '@/types/api-types'
 import { useRouteOverviewStore } from '@/stores/useRouteOverviewStore.ts'
-import H4Title from '@/components/general/titles/H4Title.vue'
 import RouteElevationChart from '@/components/route/info/RouteElevationChart.vue'
 import RouteImageViewer from '@/components/route/info/RouteImageViewer.vue'
+import RouteInfoCardTitle from '@/components/route/RouteInfoCardTitle.vue'
 import RouteOverviewMap from '@/components/map/RouteOverviewMap.vue'
 import RoutePodFilter from '@/components/route/RoutePodFilter.vue'
 import RoutePodSelector from '@/components/route/RoutePodSelector.vue'
@@ -42,10 +42,7 @@ function openImagePod(): void {
   <div class="bottom-container">
     <v-card class="map-container pa-3 ga-3 d-flex flex-column">
       <div class="route-map-title-container">
-        <div class="d-flex align-center ga-2">
-          <v-icon :icon="mdiMap" color="primary" />
-          <H4Title>{{ $t('routeOverview.routeMap') }}</H4Title>
-        </div>
+        <RouteInfoCardTitle :title="$t('routeOverview.routeMap')" :icon="mdiMap" />
         <RoutePodSelector />
         <RoutePodFilter />
       </div>
@@ -57,10 +54,10 @@ function openImagePod(): void {
     <div class="d-flex flex-column ga-3">
       <RouteElevationChart
         v-model:highlighted-location="highlightedLocation"
-        class="flex-1-1-0"
+        class="info-card flex-1-1-0"
         :route
       />
-      <RouteImageViewer class="flex-1-1-0" @click="openImagePod()" />
+      <RouteImageViewer class="info-card flex-1-1-0" @click="openImagePod()" />
     </div>
   </div>
 </template>
@@ -78,12 +75,26 @@ function openImagePod(): void {
 
 .route-map-title-container {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .bottom-container {
   display: grid;
   grid-template-columns: calc((100% - 24px) * 2 / 3 + 12px) calc((100% - 24px) / 3);
   gap: 12px;
+}
+
+@media (max-width: 840px) {
+  .bottom-container {
+    grid-template-columns: 1fr;
+  }
+
+  .map {
+    height: 50vh;
+  }
+
+  .info-card {
+    min-height: 300px;
+  }
 }
 </style>

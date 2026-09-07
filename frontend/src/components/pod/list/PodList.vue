@@ -6,7 +6,7 @@ import { storeToRefs } from 'pinia'
 import dayjs from 'dayjs'
 import { mdiAlert, mdiAlertOctagon } from '@mdi/js'
 import type { Pod, PodQuery } from '@/types/api-types'
-import { dangerColors } from '@/lib/danger-colors.ts'
+import DangerColors from '@/lib/danger-colors.ts'
 import Formatter from '@/lib/formatter.ts'
 import type POD_STATUS from '@/lib/mission/pod-status.ts'
 import POD_TYPE, { PodTypeUtils } from '@/lib/pod/pod-type.ts'
@@ -42,7 +42,7 @@ const tableRef = useTemplateRef<InstanceType<typeof VDataTable>>('table')
 
 const height = computed<string>(() => {
   const footer: number =
-    tableRef.value?.$el.getElementsByClassName('v-data-table-footer')[0].offsetHeight ?? 0
+    tableRef.value?.$el.getElementsByClassName('v-data-table-footer')[0]?.offsetHeight ?? 0
   return `calc(100vh - 101px - ${props.offsetHeight}px - ${footer}px)`
 })
 
@@ -103,26 +103,20 @@ const itemsPerPageOptions = computed<{ value: number; title: string }[]>(() => [
       </template>
       <template #item.technicalLevel="{ value }">
         <div class="d-flex ga-3 align-center justify-center">
-          <div
-            class="font-weight-bold text-title-large"
-            :style="{ color: dangerColors[value - 1] }"
-          >
+          <div class="font-weight-bold text-title-large" :class="DangerColors.getTextClass(value)">
             {{ value }}
           </div>
-          <v-avatar :color="dangerColors[value - 1]" rounded variant="tonal">
+          <v-avatar :color="DangerColors.getLevelColor(value)" rounded variant="tonal">
             <v-icon :icon="mdiAlertOctagon" />
           </v-avatar>
         </div>
       </template>
       <template #item.riskLevel="{ value }">
         <div class="d-flex ga-3 align-center justify-center">
-          <div
-            class="font-weight-bold text-title-large"
-            :style="{ color: dangerColors[value - 1] }"
-          >
+          <div class="font-weight-bold text-title-large" :class="DangerColors.getTextClass(value)">
             {{ value }}
           </div>
-          <v-avatar :color="dangerColors[value - 1]" rounded variant="tonal">
+          <v-avatar :color="DangerColors.getLevelColor(value)" rounded variant="tonal">
             <v-icon :icon="mdiAlert" />
           </v-avatar>
         </div>

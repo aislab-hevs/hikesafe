@@ -20,7 +20,9 @@ export const useSavedRouteStore = defineStore('savedRoutes', () => {
   async function deleteRoute(id: number): Promise<void> {
     try {
       await HikeSafeService.deleteSavedRoute(id)
-      const index: number = savedRoutes.value.findIndex((route: SavedRoute) => route.id === id)
+      const index: number = savedRoutes.value.findIndex(
+        (route: SavedRoute) => route.route.id === id,
+      )
       savedRoutes.value.splice(index, 1)
       sendMessage(t('savedRoutes.routeDeleted'))
     } catch {

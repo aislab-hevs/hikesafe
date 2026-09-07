@@ -18,6 +18,7 @@ interface MarkerPopupMapProps extends LMapProps {
   minWidth?: number
   maxWidth?: number
   autoPan?: boolean
+  popupHover?: boolean
 }
 
 interface MarkerPopupMapEmits extends LMapEmits {
@@ -32,6 +33,8 @@ interface MarkerPopupMapExpose extends LMapExpose {
   getAllMarkers: () => MarkerPopupMapModel[]
 }
 
+const POPUP_CLOSE_ANIMATION_DURATION_MS = 280
+
 const emit = defineEmits<MarkerPopupMapEmits>()
 const model = defineModel<MarkerPopupMapModel>()
 const props = withDefaults(defineProps<MarkerPopupMapProps>(), {
@@ -44,6 +47,7 @@ const props = withDefaults(defineProps<MarkerPopupMapProps>(), {
   minWidth: 320,
   maxWidth: 400,
   autoPan: true,
+  popupHover: true,
 })
 
 const mapRef = useTemplateRef<InstanceType<typeof LMap>>('mapRef')
@@ -56,6 +60,8 @@ const popupInstance = ref<L.Popup | null>(null)
 
 const controlContainer = ref<HTMLDivElement | null>(null)
 const controlInstance = ref<L.Control | null>(null)
+
+let timeout: number | undefined = undefined
 
 const slots = useSlots()
 
@@ -92,6 +98,7 @@ watch([mapReady, () => props.markers], () => {
     }
 
     marker.on('click', () => {
+      if (model.value?.value.id == data.value.id) return
       model.value = data
       openPopup(marker)
       emit('markerClick', { ...data })
@@ -121,9 +128,13 @@ watch([mapReady, () => slots.control], () => {
   map.addControl(control)
 })
 
-watch(model, () => openPopup(model.value!.marker))
+watch(model, () => {
+  if (!model.value) return
+  openPopup(model.value.marker)
+})
 
 onBeforeUnmount(() => {
+  clearTimeout(timeout)
   if (mapRef.value) mapRef.value?.getGroup('markers')?.clearLayers()
 })
 
@@ -143,9 +154,21 @@ function onReady(map: L.Map | undefined | null): void {
     maxWidth: props.maxWidth,
     autoPan: props.autoPan,
   })
+
+  popup.on('remove', () => {
+    const current = model.value
+    clearTimeout(timeout)
+
+    // Popups have a 280ms long closing animation after the event is triggered
+    timeout = setTimeout(() => {
+      if (model.value === current && !popup.isOpen()) model.value = undefined
+    }, POPUP_CLOSE_ANIMATION_DURATION_MS)
+  })
+
   popupInstance.value = popup
   popupContainer.value = container
   mapReady.value = true
+
   emit('ready', map)
 }
 
@@ -164,6 +187,7 @@ defineExpose<MarkerPopupMapExpose>({
   <LMap
     ref="mapRef"
     v-bind="mapProps"
+    :class="{ hover: popupHover }"
     :groups="['markers', ...(groups ?? [])]"
     @ready="onReady"
     @removed="(args: L.Map | undefined | null) => $emit('removed', args)"
@@ -190,15 +214,12 @@ defineExpose<MarkerPopupMapExpose>({
 </template>
 
 <style scoped>
-:deep(.leaflet-popup:hover) {
+.hover :deep(.leaflet-popup:hover) {
   cursor: pointer;
 }
 
-:deep(.leaflet-popup:hover .leaflet-popup-content-wrapper) {
-  background-color: #f4f4f4;
-}
-
-:deep(.leaflet-popup:hover .leaflet-popup-tip) {
+.hover :deep(.leaflet-popup:hover .leaflet-popup-content-wrapper),
+.hover :deep(.leaflet-popup:hover .leaflet-popup-tip) {
   background-color: #f4f4f4;
 }
 

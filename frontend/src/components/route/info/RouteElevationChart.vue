@@ -9,7 +9,7 @@ import { type LineSeriesOption } from 'echarts/charts'
 import { type GridComponentOption, type TooltipComponentOption } from 'echarts/components'
 import type { Coordinates, Route } from '@/types/api-types'
 import GeoAdminService, { type ElevationProfile } from '@/service/GeoAdminService.ts'
-import H4Title from '@/components/general/titles/H4Title.vue'
+import RouteInfoCardTitle from '@/components/route/RouteInfoCardTitle.vue'
 
 type EChartsOption = ComposeOption<GridComponentOption | TooltipComponentOption | LineSeriesOption>
 
@@ -169,10 +169,7 @@ function onMouseLeave(): void {
     @mouseenter="onMouseEnter()"
     @mouseleave="onMouseLeave()"
   >
-    <div class="d-flex align-center ga-2">
-      <v-icon :icon="mdiImageFilterHdr" color="primary" />
-      <H4Title>{{ $t('routeOverview.routeProfile') }}</H4Title>
-    </div>
+    <RouteInfoCardTitle :title="$t('routeOverview.routeProfile')" :icon="mdiImageFilterHdr" />
     <v-skeleton-loader class="flex-grow-1" :loading="!route">
       <v-chart
         ref="chartRef"

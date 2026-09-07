@@ -37,7 +37,7 @@ function drawPods(
   return pods.map((pod) => {
     const point: L.LatLng = L.latLng(pod.location.lat, pod.location.lng)
     const level: number = pod?.technicalLevel
-    const marker: L.Marker = L.marker(point, { icon: MapMarkers.pod(level - 1) }).addTo(group)
+    const marker: L.Marker = L.marker(point, { icon: MapMarkers.pod(level) }).addTo(group)
     if (onClick) marker.on('click', (event: LeafletMouseEvent) => onClick(pod, event))
     return { marker, pod }
   })

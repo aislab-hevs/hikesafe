@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { mdiBridge, mdiFormatListBulleted, mdiImageFilterHdr, mdiLadder, mdiStairs } from '@mdi/js'
 import type { Route } from '@/types/api-types'
-import H4Title from '@/components/general/titles/H4Title.vue'
 import KpiFeatureCard from '@/components/general/kpi/KpiFeatureCard.vue'
+import RouteInfoCardTitle from '@/components/route/RouteInfoCardTitle.vue'
 
 interface RouteFeatureCardProps {
   route: Route | null
@@ -26,10 +26,7 @@ function getTranslationKey(key: string, available: boolean): string {
 
 <template>
   <v-card class="pa-3 h-100 d-flex flex-column ga-3">
-    <div class="d-flex ga-2 align-center">
-      <v-icon :icon="mdiFormatListBulleted" color="primary" />
-      <H4Title>{{ $t('routeOverview.routeFeatures') }}</H4Title>
-    </div>
+    <RouteInfoCardTitle :title="$t('routeOverview.routeFeatures')" :icon="mdiFormatListBulleted" />
     <div class="flex-grow-1 card-container">
       <template v-if="!route">
         <v-skeleton-loader v-for="index in features.length" :key="index" />

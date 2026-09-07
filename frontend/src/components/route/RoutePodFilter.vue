@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, type Ref } from 'vue'
+import { useDisplay } from 'vuetify/framework'
 import { storeToRefs } from 'pinia'
+import { mdiFilterVariant } from '@mdi/js'
 import { useRouteOverviewStore } from '@/stores/useRouteOverviewStore.ts'
 import H4Title from '@/components/general/titles/H4Title.vue'
 
@@ -11,6 +13,7 @@ interface Filter {
 
 const routeOverviewStore = useRouteOverviewStore()
 const { technicalLevelFilter, riskLevelFilter } = storeToRefs(routeOverviewStore)
+const { mdAndUp } = useDisplay()
 
 const filters: Filter[] = [
   { key: 'technicalLevel', model: technicalLevelFilter },
@@ -31,9 +34,23 @@ function resetFilters(): void {
     <v-badge :model-value="filterActive" dot color="warning">
       <v-menu location="bottom end" :close-on-content-click="false">
         <template #activator="{ props }">
-          <v-btn v-bind="props" color="primary" variant="tonal">
+          <v-btn
+            v-if="mdAndUp"
+            v-bind="props"
+            color="primary"
+            variant="tonal"
+            :prepend-icon="mdiFilterVariant"
+          >
             {{ $t('routeOverview.filterPods') }}
           </v-btn>
+          <v-icon-btn
+            v-else
+            v-bind="props"
+            color="primary"
+            variant="tonal"
+            rounded="lg"
+            :icon="mdiFilterVariant"
+          />
         </template>
         <template #default>
           <v-card class="pa-3 filter-container d-flex flex-column ga-3">
@@ -78,5 +95,11 @@ function resetFilters(): void {
 <style scoped>
 .filter-container {
   width: 20vw;
+}
+
+@media (max-width: 840px) {
+  .filter-container {
+    width: 75vw;
+  }
 }
 </style>

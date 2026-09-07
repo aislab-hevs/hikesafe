@@ -53,19 +53,16 @@ export const useSegmentStore = defineStore('segments', () => {
   ): L.Polyline {
     // Map the coordinates to Leaflet latLng objects
     const points: L.LatLng[] = segment.coordinates.map(([lat, lng]) => L.latLng(lat, lng))
-    const line: L.Polyline = L.polyline(points, {
-      color,
-      weight: 7,
-      id: segment.id,
-    }).addTo(group)
+    const line: L.Polyline = L.polyline(points, { color, weight: 7, id: segment.id }).addTo(group)
 
     // Add circle to the start of the segment
-    L.circle(points[0]!, {
-      radius: 20,
+    L.circleMarker(points[0]!, {
+      radius: 5,
       color: 'black',
       fillColor: 'lightblue',
       fillOpacity: 1,
       weight: 2,
+      interactive: false,
       id: segment.id,
     }).addTo(group)
 

@@ -1,3 +1,16 @@
+export type BaseLevel = 'technicalLevel' | 'riskLevel'
+
+export type RouteLevel =
+  | BaseLevel
+  | 'physicalLevel'
+  | 'irregularLevel'
+  | 'instabilityLevel'
+  | 'slipperinessLevel'
+  | 'obstacleHeightLevel'
+  | 'longitudinalGradientLevel'
+  | 'widthLevel'
+  | 'type'
+
 export interface RouteChoice {
   value: number
   key: string
@@ -23,12 +36,12 @@ const RiskLevels: RouteChoice[] = [
 
 const PhysicalLevels: RouteChoice[] = RiskLevels
 
-const IrregularityLevels: RouteChoice[] = [
+const IrregularLevel: RouteChoice[] = [
   { value: 0, key: 'general.nothingSelected' },
-  { value: 1, key: 'routeChoices.irregularityLevel.regular' },
-  { value: 2, key: 'routeChoices.irregularityLevel.fairlyRegular' },
-  { value: 3, key: 'routeChoices.irregularityLevel.irregular' },
-  { value: 4, key: 'routeChoices.irregularityLevel.veryIrregular' },
+  { value: 1, key: 'routeChoices.irregularLevel.regular' },
+  { value: 2, key: 'routeChoices.irregularLevel.fairlyRegular' },
+  { value: 3, key: 'routeChoices.irregularLevel.irregular' },
+  { value: 4, key: 'routeChoices.irregularLevel.veryIrregular' },
 ]
 
 const InstabilityLevels: RouteChoice[] = [
@@ -47,13 +60,13 @@ const SlipperinessLevels: RouteChoice[] = [
   { value: 4, key: 'routeChoices.slipperinessLevel.verySlippery' },
 ]
 
-const ObstacleHeights: RouteChoice[] = [
+const ObstacleHeightLevels: RouteChoice[] = [
   { value: 0, key: 'general.nothingSelected' },
-  { value: 1, key: 'routeChoices.obstacleHeight.level1' },
-  { value: 2, key: 'routeChoices.obstacleHeight.level2' },
-  { value: 3, key: 'routeChoices.obstacleHeight.level3' },
-  { value: 4, key: 'routeChoices.obstacleHeight.level4' },
-  { value: 5, key: 'routeChoices.obstacleHeight.climbingPassage' },
+  { value: 1, key: 'routeChoices.obstacleHeightLevel.level1' },
+  { value: 2, key: 'routeChoices.obstacleHeightLevel.level2' },
+  { value: 3, key: 'routeChoices.obstacleHeightLevel.level3' },
+  { value: 4, key: 'routeChoices.obstacleHeightLevel.level4' },
+  { value: 5, key: 'routeChoices.obstacleHeightLevel.climbingPassage' },
 ]
 
 const LongitudinalGradientLevels: RouteChoice[] = [
@@ -65,13 +78,13 @@ const LongitudinalGradientLevels: RouteChoice[] = [
   { value: 5, key: 'routeChoices.longitudinalGradientLevel.level5' },
 ]
 
-const WidthSizes: RouteChoice[] = [
+const WidthLevels: RouteChoice[] = [
   { value: 0, key: 'general.nothingSelected' },
-  { value: 1, key: 'routeChoices.widthSize.size1' },
-  { value: 2, key: 'routeChoices.widthSize.size2' },
-  { value: 3, key: 'routeChoices.widthSize.size3' },
-  { value: 4, key: 'routeChoices.widthSize.size4' },
-  { value: 5, key: 'routeChoices.widthSize.size5' },
+  { value: 1, key: 'routeChoices.widthLevel.size1' },
+  { value: 2, key: 'routeChoices.widthLevel.size2' },
+  { value: 3, key: 'routeChoices.widthLevel.size3' },
+  { value: 4, key: 'routeChoices.widthLevel.size4' },
+  { value: 5, key: 'routeChoices.widthLevel.size5' },
 ]
 
 const Types: RouteChoice[] = [
@@ -80,16 +93,38 @@ const Types: RouteChoice[] = [
   { value: 2, key: 'routeChoices.type.oneWay' },
 ]
 
+const levelMapping: { [key in RouteLevel]: RouteChoice[] } = {
+  technicalLevel: TechnicalLevels,
+  riskLevel: RiskLevels,
+  physicalLevel: PhysicalLevels,
+  irregularLevel: IrregularLevel,
+  instabilityLevel: InstabilityLevels,
+  slipperinessLevel: SlipperinessLevels,
+  obstacleHeightLevel: ObstacleHeightLevels,
+  longitudinalGradientLevel: LongitudinalGradientLevels,
+  widthLevel: WidthLevels,
+  type: Types,
+}
+
+function getChoiceForLevel(
+  level: RouteLevel,
+  includeNothingSelected: boolean = false,
+): RouteChoice[] {
+  if (includeNothingSelected) return levelMapping[level]!
+  return levelMapping[level].filter((choice) => choice.key != 'general.nothingSelected')
+}
+
 const RouteChoices = {
+  getChoiceForLevel,
   TechnicalLevels,
   RiskLevels,
   PhysicalLevels,
-  IrregularityLevels,
+  IrregularLevel,
   InstabilityLevels,
   SlipperinessLevels,
-  ObstacleHeights,
+  ObstacleHeightLevels,
   LongitudinalGradientLevels,
-  WidthSizes,
+  WidthLevels,
   Types,
 }
 

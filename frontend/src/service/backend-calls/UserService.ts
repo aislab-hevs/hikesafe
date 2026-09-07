@@ -7,14 +7,20 @@ async function getAllUsers(): Promise<User[]> {
   return response.data
 }
 
-async function getUserRole(): Promise<ROLE> {
+async function getUser(): Promise<User> {
   const response = await HikeSafeInstance.get('users/role/')
-  return response.data.role
+  return response.data
+}
+
+async function assignUserRole(userId: number, role: ROLE): Promise<boolean> {
+  const response = await HikeSafeInstance.put('users/manage/role/', { userId, role })
+  return response.status === 204
 }
 
 const UserService = {
   getAllUsers,
-  getUserRole,
+  getUser,
+  assignUserRole,
 }
 
 export default UserService

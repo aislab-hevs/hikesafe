@@ -109,7 +109,6 @@ const itemsPerPageOptions = computed<ItemsPerPageOption[]>(() => [
         fixed-header
         fixed-footer
         must-sort
-        :header-props="{ class: 'text-primary font-weight-bold' }"
         :sort-by="[{ key: 'dueDate', order: 'asc' }]"
         @click:row="onRowClicked"
       >
@@ -136,9 +135,5 @@ const itemsPerPageOptions = computed<ItemsPerPageOption[]>(() => [
 .name-filter {
   max-width: 50ch;
   max-height: 40px;
-}
-
-:deep(th):hover {
-  color: rgb(var(--v-theme-secondary)) !important;
 }
 </style>

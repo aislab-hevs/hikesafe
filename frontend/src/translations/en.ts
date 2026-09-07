@@ -21,6 +21,9 @@ const en = {
     confirm: 'Confirm',
     save: 'Save',
     close: 'Close',
+    edit: 'Edit',
+    delete: 'Delete',
+    clear: 'Clear',
     download: 'Download',
     downloadItem: 'Download {item}',
     date: 'Date',
@@ -32,12 +35,14 @@ const en = {
     owner: 'Owner',
     difficulty: 'Difficulty',
     reset: 'Reset',
+    search: 'Search',
   },
   sidebar: {
     home: 'Home',
     missions: 'Missions',
     pods: 'PODs',
     import: 'Import',
+    users: 'User Management',
   },
   fieldNames: {
     name: 'Name',
@@ -92,6 +97,13 @@ const en = {
     requestedChanges: 'Requested Changes',
     rejected: 'Rejected',
   },
+  role: {
+    user: 'User',
+    admin: 'Admin',
+    beginner: 'Beginner',
+    advanced: 'Advanced',
+    expert: 'Expert',
+  },
   routeChoices: {
     technicalLevel: {
       easy: 'Easy',
@@ -107,7 +119,7 @@ const en = {
       high: 'Fairly high',
       veryHigh: 'High',
     },
-    irregularityLevel: {
+    irregularLevel: {
       regular: 'Regular',
       fairlyRegular: 'Fairly regular',
       irregular: 'Irregular',
@@ -125,7 +137,7 @@ const en = {
       slippery: 'Slippery',
       verySlippery: 'Very slippery',
     },
-    obstacleHeight: {
+    obstacleHeightLevel: {
       level1: '< 10 cm',
       level2: '10-20 cm',
       level3: '21-50 cm',
@@ -139,7 +151,7 @@ const en = {
       level4: '31-40° or 59-83%',
       level5: '> 40° or > 83%',
     },
-    widthSize: {
+    widthLevel: {
       size1: '> 200 cm',
       size2: '121-200 cm',
       size3: '81-120 cm',
@@ -188,6 +200,26 @@ const en = {
       hasLadders: 'Ladder',
       hasIcyPassage: 'Passages often icy in summer (especially if exposed NW - N - E)',
       hasStream: 'Stream that often rises in the afternoon without a bridge or footbridge',
+    },
+    featureShort: {
+      isNarrow: 'Narrow path',
+      hasSteepTransversalIncline: 'Steep transversal incline',
+      hasHandHelp: 'Hand help',
+      isForestPath: 'Forest path',
+      isRidge: 'Ridge',
+      hasUpstreamObstacle: 'Upstream obstacle',
+      isSlopeTowardsFall: 'Path slopes toward drop',
+      isPoorlyMarked: 'Poorly marked',
+      hasSpecialImpactSituation: 'Special impact situation',
+      probableImpact: 'Impact probable in a fall',
+      hasSafetyGuardrail: 'Safety guardrail',
+      hasRopes: 'Fixed ropes / chains',
+      hasBridges: 'Suspension bridge',
+      isVertigo: 'Vertiginous exposure',
+      hasStairs: 'Stairs / metal grating',
+      hasLadders: 'Ladders',
+      hasIcyPassage: 'Icy passage',
+      hasStream: 'Stream crossing',
     },
     dimensions: {
       technicalDimensions: 'Technical dimensions',
@@ -238,6 +270,35 @@ const en = {
     routeProfile: 'Route Profile',
     difficultLocations: 'Most difficult locations',
     filterPods: 'Filter PODs',
+    rating: {
+      name: {
+        rating1: 'Poor',
+        rating2: 'Fair',
+        rating3: 'Good',
+        rating4: 'Very Good',
+        rating5: 'Excellent',
+      },
+      reviews: 'Reviews',
+      reviewsCount: 'no reviews | {count} review | {count} reviews',
+      basedOnReviews: 'no reviews | Based on one review | Based on {count} Reviews',
+      reviewsFromOthers:
+        'No reviews from other hikers | One review from another hiker | {count} reviews from other hikers',
+      offlineTitle: 'Hiked this route?',
+      offlineSubtitle: 'Login to rate it and share your experience.',
+      newest: 'Newest',
+      highest: 'Highest',
+      lowest: 'Lowest',
+      noReviewsYet: 'No reviews yet',
+      firstToRate: 'Be the first to rate this route and help other hikers judge it.',
+      rateThisRoute: 'Rate this route',
+      commentPlaceholder: 'Share conditions, difficulty, tips... (optional)',
+      commentSubtitle: 'Comment optional · {count}/1000 · You can edit your review anytime',
+      submitReview: 'Submit Review',
+      updateReview: 'Update Review',
+      submitSuccess: 'Rating was submitted successfully.',
+      updateSuccess: 'Rating was updated successfully.',
+      deleteSuccess: 'Rating was deleted successfully.',
+    },
     featureShort: {
       available: {
         hasLadders: 'Has some ladders',
@@ -306,6 +367,16 @@ const en = {
     podUpdated: 'POD updated successfully',
     podDeleted: 'POD deleted successfully',
   },
+  podDialog: {
+    general: 'General',
+    technical: 'Technical',
+    danger: 'Danger',
+    other: 'Other',
+    created: 'Created',
+    modified: 'Modified',
+    images: 'Images',
+    numberOfImages: 'no files | {count} file | {count} files',
+  },
   podList: {
     podList: 'POD List',
     selectAll: 'Select all',
@@ -316,12 +387,28 @@ const en = {
     iconColoringByPhysical: 'By the physical level',
     iconColoringByTechnical: 'By the technical level',
     iconColoringByRisk: 'By the risk',
-    physicalLevelTooltip: 'Physical Level: {level} - {key}',
-    technicalLevelTooltip: 'Technical Level: {level} - {key}',
-    riskLevelTooltip: 'Risk Level: {level} - {key}',
+    openRoute: 'Open Route',
+    errorLoadingRoutes: 'Something went wrong while loading the routes',
+    showList: 'Show list',
+    filters: {
+      searchRoutes: 'Search routes',
+      technical: 'Technical',
+      risk: 'Risk',
+      physical: 'Physical',
+      exclude: 'Exclude',
+      clearAll: 'Clear all',
+      routesMatch: 'no matching routes | one route matches | {count} routes match',
+      any: 'Any',
+    },
+    sort: {
+      sort: 'Sort',
+      topRated: 'Top Rated',
+      mostReviewed: 'Most Reviewed',
+      shortest: 'Shortest',
+      name: 'Name',
+    },
     filterTitles: {
       technicalLevel: '1 Global Technical Level',
-      technicalLevelDetails: 'Detailed Technical Level',
       irregularLevel: '1.1 Path irregularity',
       instabilityLevel: '1.2 Path instability',
       slipperinessLevel: '1.3 Surface Slipperiness',
@@ -331,6 +418,7 @@ const en = {
 
       riskLevel: '2 Risk Level',
 
+      physicalLevel: '3 Physical Level',
       heightGain: '3.1 Height gain',
       heightLoss: '3.2 Height loss',
       duration: '3.3 Hike duration',
@@ -349,6 +437,15 @@ const en = {
     deleteRoute: 'Delete Route',
     deleteRouteError: 'Something went wrong while deleting the route.',
     sendFeedback: 'Send Feedback',
+  },
+  userManagement: {
+    title: 'User Management',
+    firstname: 'First Name',
+    lastname: 'Last Name',
+    email: 'Email',
+    role: 'Role',
+    successfulUpdate: 'User role was updated successfully',
+    updateFailed: 'Something went wrong while updating the user role',
   },
 }
 

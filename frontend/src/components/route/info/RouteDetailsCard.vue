@@ -11,7 +11,7 @@ import {
 } from '@mdi/js'
 import type { Route } from '@/types/api-types'
 import RouteChoices from '@/lib/route-choices.ts'
-import H4Title from '@/components/general/titles/H4Title.vue'
+import RouteInfoCardTitle from '@/components/route/RouteInfoCardTitle.vue'
 
 interface RouteDetailsCardProps {
   route: Route | null
@@ -46,11 +46,8 @@ const features = computed<Feature[]>(() => {
 </script>
 
 <template>
-  <v-card class="pa-3">
-    <div class="d-flex ga-2 align-center">
-      <v-icon :icon="mdiInformation" color="primary" />
-      <H4Title>{{ $t('routeOverview.routeDetails') }}</H4Title>
-    </div>
+  <v-card class="pa-3 pb-0">
+    <RouteInfoCardTitle :title="$t('routeOverview.routeDetails')" :icon="mdiInformation" />
     <v-table>
       <tbody>
         <tr v-for="feature in features" class="value-row" :key="feature.key">

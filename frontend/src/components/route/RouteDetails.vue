@@ -25,4 +25,10 @@ defineProps<RouteDetailsProps>()
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
+
+@media (max-width: 840px) {
+  .details-container {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

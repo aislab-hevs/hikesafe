@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { dangerColors } from '@/lib/danger-colors.ts'
+import DangerColors from '@/lib/danger-colors.ts'
 
 interface KpiLevelCardProps {
   title: string
@@ -10,7 +10,7 @@ interface KpiLevelCardProps {
 
 const props = defineProps<KpiLevelCardProps>()
 
-const color = computed<string>(() => dangerColors[props.level - 1] ?? dangerColors[0])
+const color = computed<string>(() => DangerColors.getLevelColor(props.level))
 </script>
 
 <template>

@@ -26,12 +26,11 @@ import { createI18n, useI18n } from 'vue-i18n'
 import { supportedLanguages } from '@/translations/general.ts'
 import { readLocalStorage } from '@/composables/useSettings.ts'
 import { createVueI18nAdapter } from 'vuetify/locale/adapters/vue-i18n'
-import EchartsUtils from '@/lib/echarts-utils.ts'
 
 dayjs.extend(utc)
 dayjs.extend(localizedFormat)
 
-EchartsUtils.registerComponents()
+import('@/lib/echarts-utils.ts').then((utils) => utils.default.registerComponents())
 
 proj4.defs(
   'EPSG:2056',
@@ -47,8 +46,16 @@ const i18n = createI18n({
   messages: { en, de },
 })
 
-const customLight = { dark: false, colors: {} }
-const customDark = { dark: true, colors: {} }
+const dangerColors = {
+  'danger-1': '#72B026',
+  'danger-2': '#37A8DA',
+  'danger-3': '#D152B8',
+  'danger-4': '#F59630',
+  'danger-5': '#D13D29',
+}
+
+const customLight = { dark: false, colors: { ...dangerColors } }
+const customDark = { dark: true, colors: { ...dangerColors } }
 
 const vuetify = createVuetify({
   theme: {
@@ -76,6 +83,8 @@ const vuetify = createVuetify({
     },
     VBtn: { class: 'uppercase-button' },
     VChip: { class: 'unselectable' },
+    VDataTable: { headerProps: { class: 'text-primary font-weight-bold data-table-header' } },
+    VDataTableServer: { headerProps: { class: 'text-primary font-weight-bold data-table-header' } },
   },
   icons: {
     defaultSet: 'mdi',

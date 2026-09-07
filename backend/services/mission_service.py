@@ -1,58 +1,46 @@
-from fastapi import HTTPException
 from shapely.geometry.linestring import LineString
-from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
+from exceptions import ItemNotFoundException, DatabaseException, ItemModificationForbiddenException
 from models import Mission, User, Segment
+from repositories.mission import AbstractMissionRepository
 from schemas.mission import MissionSchemaIn, MissionStatus, SegmentSchema
 from schemas.user import Role
 
 
 class MissionService:
-    @staticmethod
-    def get_all_missions(session: Session, reference: bool = False) -> list[Mission]:
+    def __init__(self, repository: AbstractMissionRepository):
+        self.repository = repository
+
+    def get_all_missions(self, reference: bool = False) -> list[Mission]:
         """
         Get all missions from the database. Reference missions can be included.
-        :param session: Database session
         :param reference: Set to true to include reference missions
         :return: List of all missions
         """
-        try:
-            return list(session.scalars(select(Mission).filter_by(reference=reference)).all())
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while retrieving missions")
+        return self.repository.get_all_mission(reference)
 
-    @staticmethod
-    def get_mission_by_id(mission_id: int, session: Session) -> Mission:
+    def get_mission_by_id(self, mission_id: int) -> Mission:
         """
         Get a specific mission by id
         :param mission_id: The mission id
-        :param session: Database session
         :return: The mission with the specified id
+        :raises ItemNotFoundException: If the mission does not exist
         """
-        try:
-            mission: Mission | None = session.scalars(select(Mission).filter_by(id=mission_id)).one_or_none()
+        mission: Mission | None = self.repository.get_mission_by_id(mission_id)
 
-            if not mission:
-                raise HTTPException(status_code=404, detail="Mission not found")
+        if not mission:
+            raise ItemNotFoundException()
 
-            return mission
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while retrieving mission")
+        return mission
 
-    @staticmethod
-    def create_mission(mission: MissionSchemaIn, session: Session, user: User) -> Mission:
+    def create_mission(self, mission: MissionSchemaIn, user: User) -> Mission:
         """
         Creates a new mission and saves it to the database.
         :param mission: Mission schema containing all the necessary information
-        :param session: Database session
         :param user: The creator of the mission
         :return: The newly created mission
         """
         try:
-            segments = MissionService._find_segments(mission.segments, session)
-
             # All new missions start in the TO_DO state
             new_mission = Mission(
                 user_id=mission.user_id,
@@ -60,101 +48,109 @@ class MissionService:
                 due_date=mission.due_date,
                 reference=mission.reference,
                 name=mission.name,
-                segments=segments,
+                segments=self._find_segments(mission.segments),
                 status=MissionStatus.TO_DO
             )
 
-            session.add(new_mission)
-            session.commit()
-
+            self.repository.add_mission(new_mission)
+            self.repository.commit()
             return new_mission
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while creating the mission")
+        except DatabaseException as exception:
+            self.repository.rollback()
+            raise exception
 
-    @staticmethod
-    def update_mission(mission_id: int, updated_mission: MissionSchemaIn, session: Session) -> Mission:
+    def update_mission(self, mission_id: int, updated_mission: MissionSchemaIn) -> Mission:
         """
-        Update the mission with the provided id, based on the provided mission schema
+        Update the mission with the provided id, based on the provided mission schema.
         :param mission_id: ID of the mission to be updated
         :param updated_mission: New mission data
-        :param session: Database session
         :return: Updated mission
+        :raises ItemNotFoundException: If the mission does not exist
+        :raises ItemModificationForbiddenException: If the mission is in the state **TO_DO**
         """
+        mission: Mission = self.get_mission_by_id(mission_id)
+
+        if mission.status != MissionStatus.TO_DO:
+            raise ItemModificationForbiddenException()
+
         try:
-            mission: Mission = MissionService.get_mission_by_id(mission_id, session)
+            self.repository.update_mission(mission,
+                                           Mission(name=updated_mission.name, user_id=updated_mission.user_id,
+                                                   due_date=updated_mission.due_date,
+                                                   reference=updated_mission.reference,
+                                                   segments=self._find_segments(updated_mission.segments)))
+            self.repository.commit()
 
-            if mission.status != MissionStatus.TO_DO:
-                raise HTTPException(status_code=400, detail="Started missions can not be modified")
-
-            mission.name = updated_mission.name
-            mission.user_id = updated_mission.user_id
-            mission.due_date = updated_mission.due_date
-            mission.reference = updated_mission.reference
-            mission.segments = MissionService._find_segments(updated_mission.segments, session)
-
-            session.commit()
             return mission
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while updating the mission")
+        except DatabaseException as exception:
+            self.repository.rollback()
+            raise exception
 
-    @staticmethod
-    def update_mission_status(mission_id: int, status: MissionStatus, session: Session, user: User):
+    def update_mission_status(self, mission_id: int, status: MissionStatus, user: User):
         """
         Updates the mission status of the mission with the provided ID.
         Only the owner and admins can update the mission status.
         :param mission_id: Mission id of the mission to be updated
         :param status: The new mission status
-        :param session: Database session
         :param user: User which is trying to update the mission
+        :raises ItemNotFoundException: If the mission does not exist
+        :raises ItemModificationForbiddenException: If the mission status does not allow the update
         """
-        search_kwargs = {'id': mission_id}
-        if not user.has_role(Role.ADMIN): search_kwargs['user_id'] = user.id
+        if user.has_role(Role.ADMIN):
+            mission = self.repository.get_mission_by_id(mission_id)
+            is_admin = True
+        else:
+            mission = self.repository.get_mission_by_id(mission_id, user.id)
+            is_admin = False
+
+        if not mission:
+            raise ItemNotFoundException()
+
+        if is_admin and (mission.status != MissionStatus.TO_VALIDATE or status != MissionStatus.VALIDATED):
+            raise ItemModificationForbiddenException()
+        elif not is_admin:
+            if mission.status == MissionStatus.TO_VALIDATE or mission.status == MissionStatus.VALIDATED:
+                raise ItemModificationForbiddenException()
+            if status == MissionStatus.TO_DO or status == MissionStatus.VALIDATED:
+                raise ItemModificationForbiddenException()
 
         try:
-            mission: Mission | None = session.scalars(select(Mission).filter_by(**search_kwargs)).one_or_none()
+            self.repository.update_mission_status(mission, status)
+            self.repository.commit()
+        except DatabaseException as exception:
+            self.repository.rollback()
+            raise exception
 
-            if not mission:
-                raise HTTPException(status_code=404, detail="Mission not found")
-
-            mission.status = status.value
-            session.commit()
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while updating the mission")
-
-    @staticmethod
-    def delete_mission(mission_id: int, session: Session):
+    def delete_mission(self, mission_id: int):
         """
         Deletes the mission with the provided mission id.
         :param mission_id: Mission ID of the mission to be deleted
-        :param session: Database session
+        :raises ItemNotFoundException: If the mission does not exist
         """
+        mission: Mission = self.get_mission_by_id(mission_id)
         try:
-            mission: Mission = MissionService.get_mission_by_id(mission_id, session)
-            session.delete(mission)
-            session.commit()
-        except SQLAlchemyError:
-            raise HTTPException(status_code=500, detail="Something went wrong while deleting the mission")
+            self.repository.delete_mission(mission)
+            self.repository.commit()
+        except DatabaseException as exception:
+            self.repository.rollback()
+            raise exception
 
-    @staticmethod
-    def _find_segments(segments: list[SegmentSchema], session: Session) -> list[Segment]:
+    def _find_segments(self, segments: list[SegmentSchema]) -> list[Segment]:
         """
         Returns a list of segments based on the provided list of segment schemas.
         It also saves all segments, which have not been saved yet.
         :param segments: List of segment schemas
-        :param session: Database session
         :return: List of database segments
         """
         db_segments: list[Segment] = []
 
         for segment in segments:
             # Check for each segment, if it was already saved in the db, otherwise save it
-            db_segment: Segment | None = session.scalars(
-                select(Segment).filter_by(swisstopo_id=segment.id)
-            ).one_or_none()
+            db_segment: Segment | None = self.repository.get_segment_by_id(segment.id)
 
             if not db_segment:
                 db_segment: Segment = Segment(swisstopo_id=segment.id, points=LineString(segment.coordinates).wkt)
-                session.add(db_segment)
+                self.repository.add_segment(db_segment)
 
             db_segments.append(db_segment)
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 import type { Pod } from '@/types/api-types'
-import { dangerColors } from '@/lib/danger-colors.ts'
+import DangerColors from '@/lib/danger-colors.ts'
 import RouteChoices from '@/lib/route-choices.ts'
 import H3Title from '@/components/general/titles/H3Title.vue'
 
@@ -46,8 +46,8 @@ watch(level, () => {
           :key="value"
           class="pa-1 flex-1-1-0"
           :style="{
-            borderColor: dangerColors[value - 1],
-            backgroundColor: `${dangerColors[value - 1]}10`,
+            borderColor: DangerColors.getLevelColor(value),
+            backgroundColor: `${DangerColors.getLevelColor(value)}10`,
           }"
           border
           elevation="0"
@@ -55,8 +55,8 @@ watch(level, () => {
         >
           <v-radio
             class="d-flex flex-column"
-            :base-color="dangerColors[value - 1]"
-            :color="dangerColors[value - 1]"
+            :base-color="DangerColors.getLevelColor(value)"
+            :color="DangerColors.getLevelColor(value)"
             :label="value.toString()"
             :value
           />

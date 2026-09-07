@@ -2,6 +2,8 @@ import type MISSION_STATUS from '@/lib/mission/mission-status.ts'
 import type POD_STATUS from '@/lib/mission/pod-status.ts'
 import type POD_TYPE from '@/lib/pod/pod-type.ts'
 import type { PodLevel } from '@/lib/pod/pod-choices.ts'
+import type ROLE from '@/lib/role.ts'
+import type { BaseLevel } from '@/lib/route-choices.ts'
 
 export interface Coordinates {
   lat: number
@@ -60,7 +62,7 @@ export interface Pod {
 }
 
 export type PodQueryLevelFilters = {
-  [key in PodLevel | 'technicalLevel' | 'riskLevel']?: [number, number]
+  [key in BaseLevel | PodLevel]?: [number, number]
 }
 
 export interface PodQueryFilters {
@@ -80,6 +82,15 @@ export interface PodQuery {
 export interface PodQueryResult {
   items: Pod[]
   total: number
+}
+
+export interface Rating {
+  id: number
+  rating: number
+  comment: string | null
+  date: string
+  user: string
+  userId: number
 }
 
 export interface Route {
@@ -112,10 +123,15 @@ export interface Route {
   points: Coordinates[]
   pods?: Pod[]
   start?: Coordinates
+
+  rating: number | null
+  numberOfRatings: number
+  ratings?: Rating[]
 }
 
-export interface SavedRoute extends Route {
+export interface SavedRoute {
   date: string
+  route: Route
 }
 
 export interface Segment {
@@ -143,7 +159,7 @@ export interface User {
   firstname: string
   lastname: string
   email: string
-  roleId: number
+  role: ROLE
 }
 
 export interface MessageResponse {

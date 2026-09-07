@@ -8,7 +8,7 @@ interface RouteIndicatorsProps {
 }
 
 interface Indicator {
-  key: string
+  key: 'distance' | 'heightGain' | 'heightLoss' | 'duration'
   value: string | number
   icon: string
   suffix: string
@@ -21,17 +21,25 @@ const duration = computed<string>(() => (props.route.duration / 60).toFixed(1))
 
 const indicators = computed<Indicator[]>(() => [
   { key: 'distance', value: distance.value, icon: mdiArrowLeftRight, suffix: 'km' },
-  { key: 'gain', value: props.route.heightGain, icon: mdiArrowUpBold, suffix: 'm' },
-  { key: 'loss', value: props.route.heightLoss, icon: mdiArrowDownBold, suffix: 'm' },
+  { key: 'heightGain', value: props.route.heightGain, icon: mdiArrowUpBold, suffix: 'm' },
+  { key: 'heightLoss', value: props.route.heightLoss, icon: mdiArrowDownBold, suffix: 'm' },
   { key: 'duration', value: duration.value, icon: mdiClock, suffix: 'h' },
 ])
 </script>
 
 <template>
-  <div v-for="indicator in indicators" :key="indicator.key" class="d-flex align-center">
-    <v-icon class="icon mr-1" :icon="indicator.icon" size="20" />
-    <span>{{ indicator.value }}</span>
-    <span class="ml-1">{{ indicator.suffix }}</span>
+  <div class="d-flex ga-3">
+    <div
+      v-for="indicator in indicators"
+      :key="indicator.key"
+      class="d-flex align-center ga-1 unselectable"
+      :aria-label="$t(`fieldNames.${indicator.key}`)"
+      v-tooltip:bottom="$t(`fieldNames.${indicator.key}`)"
+    >
+      <v-icon :icon="indicator.icon" size="16" />
+      <span>{{ indicator.value }}</span>
+      <span>{{ indicator.suffix }}</span>
+    </div>
   </div>
 </template>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Pod } from '@/types/api-types'
-import { dangerColors } from '@/lib/danger-colors.ts'
+import DangerColors from '@/lib/danger-colors.ts'
 import POD_TYPE, { PodTypeUtils } from '@/lib/pod/pod-type.ts'
 import { useImageStore } from '@/stores/useImageStore.ts'
 
@@ -48,7 +48,7 @@ const type = computed<string>(() =>
         variant="flat"
         size="small"
         density="comfortable"
-        :color="dangerColors[chip.level - 1]"
+        :color="DangerColors.getLevelColor(chip.level)"
         label
       >
         {{

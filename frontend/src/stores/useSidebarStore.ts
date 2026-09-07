@@ -1,12 +1,15 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { useDisplay } from 'vuetify/framework'
 
 export const useSidebarStore = defineStore('sidebar', () => {
-  const rail = ref<boolean>(true)
+  const { mdAndUp } = useDisplay()
+
+  const open = ref<boolean>(mdAndUp.value)
 
   function toggleOpen(): void {
-    rail.value = !rail.value
+    open.value = !open.value
   }
 
-  return { rail, toggleOpen }
+  return { open, toggleOpen }
 })

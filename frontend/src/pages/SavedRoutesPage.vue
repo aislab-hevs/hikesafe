@@ -34,16 +34,16 @@ onUnmounted(() => {
       </thead>
       <tbody>
         <tr
-          v-for="(route, index) in savedRoutes"
-          :key="route.id"
+          v-for="(savedRoute, index) in savedRoutes"
+          :key="savedRoute.route.id"
           :class="{ [oddClass]: !(index % 2) }"
         >
           <td class="w-0">
             <strong>{{ index }}</strong>
           </td>
-          <td class="w-25">{{ savedRouteStore.formatDate(route.date) }}</td>
-          <td class="name-cell" @click="savedRouteStore.navigateToRoute(route.id)">
-            <strong>{{ route.name }}</strong>
+          <td class="w-25">{{ savedRouteStore.formatDate(savedRoute.date) }}</td>
+          <td class="name-cell" @click="savedRouteStore.navigateToRoute(savedRoute.route.id)">
+            <strong>{{ savedRoute.route.name }}</strong>
           </td>
           <td>
             <v-tooltip :text="$t('savedRoutes.deleteRoute')" location="top" open-delay="500">
@@ -54,7 +54,7 @@ onUnmounted(() => {
                   :icon="mdiDelete"
                   color="error"
                   variant="text"
-                  @click="savedRouteStore.deleteRoute(route.id)"
+                  @click="savedRouteStore.deleteRoute(savedRoute.route.id)"
                 />
               </template>
             </v-tooltip>

@@ -6,6 +6,12 @@ import PodEditorSection, {
   type PodEditorSectionProps,
 } from '@/components/pod/editor/PodEditorSection.vue'
 
+interface ExpansionPanel {
+  title: string
+  value: number
+  sections: PodEditorSectionProps[]
+}
+
 const { t } = useI18n()
 
 const panels = ref<number[]>([0, 1, 2])
@@ -38,7 +44,7 @@ const dangerSections = computed<PodEditorSectionProps[]>(() => [
   {
     levels: [
       'widthLevel',
-      'longitudinalGradientLevel',
+      'longitudinalGradientDangerLevel',
       'downstreamSlopeGradient',
       'downstreamSlopeLength',
     ],
@@ -66,9 +72,7 @@ const otherSections = computed<PodEditorSectionProps[]>(() => [
   },
 ])
 
-const expansionPanels = computed<
-  { title: string; value: number; sections: PodEditorSectionProps[] }[]
->(() => [
+const expansionPanels = computed<ExpansionPanel[]>(() => [
   {
     title: t('podChoices.dimensions.technicalDimensions'),
     value: 0,

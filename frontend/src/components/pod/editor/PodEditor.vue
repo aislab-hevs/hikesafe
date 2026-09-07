@@ -116,7 +116,7 @@ onUnmounted(() => {
           <v-divider />
           <PodLocationMap v-model="tempPod" />
           <v-divider />
-          <PodImageCarousel :pod="tempPod" />
+          <PodImageCarousel :pod="tempPod" use-private-image />
         </div>
         <v-divider vertical />
         <div
