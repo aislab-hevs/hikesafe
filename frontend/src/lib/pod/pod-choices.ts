@@ -34,11 +34,11 @@ export interface PodChoice {
   key: string
 }
 
-const IrregularityLevels: PodChoice[] = [
-  { value: 1, key: 'routeChoices.irregularityLevel.regular' },
-  { value: 2, key: 'routeChoices.irregularityLevel.fairlyRegular' },
-  { value: 3, key: 'routeChoices.irregularityLevel.irregular' },
-  { value: 4, key: 'routeChoices.irregularityLevel.veryIrregular' },
+const IrregularLevels: PodChoice[] = [
+  { value: 1, key: 'routeChoices.irregularLevel.regular' },
+  { value: 2, key: 'routeChoices.irregularLevel.fairlyRegular' },
+  { value: 3, key: 'routeChoices.irregularLevel.irregular' },
+  { value: 4, key: 'routeChoices.irregularLevel.veryIrregular' },
 ]
 
 const InstabilityLevels: PodChoice[] = [
@@ -55,12 +55,12 @@ const SlipperinessLevels: PodChoice[] = [
   { value: 4, key: 'routeChoices.slipperinessLevel.verySlippery' },
 ]
 
-const ObstacleHeights: PodChoice[] = [
-  { value: 1, key: 'routeChoices.obstacleHeight.level1' },
-  { value: 2, key: 'routeChoices.obstacleHeight.level2' },
-  { value: 3, key: 'routeChoices.obstacleHeight.level3' },
-  { value: 4, key: 'routeChoices.obstacleHeight.level4' },
-  { value: 5, key: 'routeChoices.obstacleHeight.climbingPassage' },
+const ObstacleHeightLevels: PodChoice[] = [
+  { value: 1, key: 'routeChoices.obstacleHeightLevel.level1' },
+  { value: 2, key: 'routeChoices.obstacleHeightLevel.level2' },
+  { value: 3, key: 'routeChoices.obstacleHeightLevel.level3' },
+  { value: 4, key: 'routeChoices.obstacleHeightLevel.level4' },
+  { value: 5, key: 'routeChoices.obstacleHeightLevel.climbingPassage' },
 ]
 
 const LongitudinalGradientLevels: PodChoice[] = [
@@ -73,12 +73,12 @@ const LongitudinalGradientLevels: PodChoice[] = [
 
 const LongitudinalGradientDangerLevels: PodChoice[] = LongitudinalGradientLevels
 
-const WidthSizes: PodChoice[] = [
-  { value: 1, key: 'routeChoices.widthSize.size1' },
-  { value: 2, key: 'routeChoices.widthSize.size2' },
-  { value: 3, key: 'routeChoices.widthSize.size3' },
-  { value: 4, key: 'routeChoices.widthSize.size4' },
-  { value: 5, key: 'routeChoices.widthSize.size5' },
+const WidthLevels: PodChoice[] = [
+  { value: 1, key: 'routeChoices.widthLevel.size1' },
+  { value: 2, key: 'routeChoices.widthLevel.size2' },
+  { value: 3, key: 'routeChoices.widthLevel.size3' },
+  { value: 4, key: 'routeChoices.widthLevel.size4' },
+  { value: 5, key: 'routeChoices.widthLevel.size5' },
 ]
 
 const DownstreamSlopeGradientLevels: PodChoice[] = [
@@ -99,13 +99,13 @@ const DownstreamSlopeLengthLevels: PodChoice[] = [
 ]
 
 const levelMapping: { [key in PodLevel]: PodChoice[] } = {
-  irregularLevel: IrregularityLevels,
+  irregularLevel: IrregularLevels,
   instabilityLevel: InstabilityLevels,
   slipperinessLevel: SlipperinessLevels,
-  obstacleHeightLevel: ObstacleHeights,
+  obstacleHeightLevel: ObstacleHeightLevels,
   longitudinalGradientLevel: LongitudinalGradientLevels,
   longitudinalGradientDangerLevel: LongitudinalGradientDangerLevels,
-  widthLevel: WidthSizes,
+  widthLevel: WidthLevels,
   downstreamSlopeGradient: DownstreamSlopeGradientLevels,
   downstreamSlopeLength: DownstreamSlopeLengthLevels,
 }
@@ -116,13 +116,13 @@ function getChoicesForLevel(level: PodLevel): PodChoice[] {
 
 const PodChoices = {
   getChoicesForLevel,
-  IrregularityLevels,
+  IrregularLevels,
   InstabilityLevels,
   SlipperinessLevels,
-  ObstacleHeights,
+  ObstacleHeightLevels,
   LongitudinalGradientLevels,
   LongitudinalGradientDangerLevels,
-  WidthSizes,
+  WidthLevels,
   DownstreamSlopeGradientLevels,
   DownstreamSlopeLengthLevels,
 }
